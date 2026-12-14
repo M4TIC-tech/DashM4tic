@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.2.0
+
+### Added
+- `inspect_dataset` MCP tool: reads JSON, CSV, or XLSX files server-side and returns a compact summary (columns/types, row count, 3 sample rows) without exposing raw data to the model context. Registered dataset names are reusable for the lifetime of the server process; absolute file paths always work.
+- `ChartCard` now accepts `dataRef` with `labelKey`/`valueKey` mappings as an alternative to inline `data`. Existing inline specs remain valid (Zod union).
+- `DataTable` `dataRef` now also accepts file paths and named dataset references.
+
+### Changed
+- `render_preview` no longer returns the full HTML document in the tool response. It writes `output/dashboard-preview.html` (relative to `process.cwd()`) and returns only a short success message with the absolute path. This closes a large token leak in agent conversations.
+- File and dataset errors return concise text MCP error results.
+
+### Internal
+- Added SheetJS CE 0.20.3 from the official CDN tarball for CSV/XLSX parsing.
+- 43 tests passing (16 new). Build, typecheck, demo, and MCP smoke tests green.
+
 ## 0.1.5
 
 ### Added

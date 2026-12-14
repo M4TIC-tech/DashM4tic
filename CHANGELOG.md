@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.3.0
+
+### Added
+- Multi-series `ChartCard`: third props alternative accepting `dataRef`, `x`, `y`, optional `seriesBy` and `aggregate` (`sum` | `avg` | `count` | `min` | `max`), and `format`. Rows are grouped by `seriesBy` into separate series, each rendered in a distinct brand-derived color with a responsive legend. Supports multi-line and grouped-bar charts. Date-like x values are sorted chronologically. 50-point-per-series limit with explicit errors.
+- 8-color chart series palette and legend styles, matching the donut color-mix approach.
+
+### Changed
+- `ChartCard` props union now has 3 alternatives (inline `data`; `dataRef` + `labelKey`/`valueKey`; `dataRef` + `x`/`y`/`seriesBy`). Existing inline and simple-reference chart HTML remains byte-identical in regression tests.
+
+### Internal
+- 69 tests passing (19 new). Build, typecheck, and `pnpm demo` clean.
+- No new dependencies, no client-side JavaScript.
+
+### Known visual polish for a future release
+- The 8-series palette is derived from `color-mix` off the brand accent. Readable, but a hand-tuned categorical palette (e.g. OKLCH or curated hues) would improve perceptual separation and harmony across 6–8 series.
+
 ## 0.2.1
 
 ### Fixed

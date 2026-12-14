@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdtempSync, rmSync, rmdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync, rmdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
@@ -66,9 +66,11 @@ test("present invalid brand files still report an error", () => {
 });
 
 test("compiled MCP dashboard tools expose optional mode and render dark without a brand file", async () => {
+  const directory = mkdtempSync(join(tmpdir(), "m4tic-mode-preview-"));
   const transport = new StdioClientTransport({
     command: process.execPath,
     args: [fileURLToPath(new URL("../dist/index.js", import.meta.url))],
+    cwd: directory,
     stderr: "pipe",
   });
   transport.stderr?.on("data", () => {});
@@ -76,7 +78,7 @@ test("compiled MCP dashboard tools expose optional mode and render dark without 
   try {
     await client.connect(transport);
     const { tools } = await client.listTools();
-    assert.equal(tools.length, 4);
+    assert.equal(tools.length, 5);
     for (const name of ["validate_spec", "render_preview"]) {
       const tool = tools.find((entry) => entry.name === name);
       assert.ok(tool);
@@ -98,15 +100,23 @@ test("compiled MCP dashboard tools expose optional mode and render dark without 
     assert.ok(!result.isError);
     const text = result.content.find((entry) => entry.type === "text");
     assert.ok(text?.type === "text");
-    assert.match(text.text, /--brand-color-background:#0f172a;/u);
-    assert.match(text.text, /--brand-color-surface:#1e293b;/u);
-    assert.match(text.text, /--brand-color-text:#f8fafc;/u);
-    assert.match(text.text, /Dark from spec/u);
+    const previewPath = join(directory, "output", "dashboard-preview.html");
+    assert.equal(text.text, `Success: Dashboard rendered and saved to ${previewPath}`);
+    const html = readFileSync(previewPath, "utf-8");
+    assert.match(html, /--brand-color-background:#0f172a;/u);
+    assert.match(html, /--brand-color-surface:#1e293b;/u);
+    assert.match(html, /--brand-color-text:#f8fafc;/u);
+    assert.match(html, /Dark from spec/u);
     const legacy = CallToolResultSchema.parse(await client.callTool({ name: "render_preview", arguments: { brandId: missingBrand, specs: args.specs } }));
     const legacyText = legacy.content.find((entry) => entry.type === "text");
     assert.ok(legacyText?.type === "text");
-    assert.match(legacyText.text, /--brand-color-background:#f8fafc;/u);
+    assert.equal(legacyText.text, `Success: Dashboard rendered and saved to ${previewPath}`);
+    assert.match(readFileSync(previewPath, "utf-8"), /--brand-color-background:#f8fafc;/u);
   } finally {
     await client.close();
+    const output = join(directory, "output");
+    rmSync(join(output, "dashboard-preview.html"), { force: true });
+    if (existsSync(output)) rmdirSync(output);
+    rmdirSync(directory);
   }
 });

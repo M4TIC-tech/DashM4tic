@@ -5,6 +5,7 @@ import type { z } from "zod";
 import { DashboardGridSpec, loadBrand } from "../packages/core/src/index.js";
 import { renderShell } from "../packages/renderer-html/src/index.js";
 import { loadBrandById } from "../packages/mcp-server/src/resources.js";
+import { inspectDataset, resolveDataset } from "../packages/mcp-server/src/datasets.js";
 
 const repoRoot = fileURLToPath(new URL("../", import.meta.url));
 const lightBrand = loadBrand(join(repoRoot, "examples", "brand-configs", "acme.json"));
@@ -12,6 +13,8 @@ const darkBrand = loadBrand(join(repoRoot, "examples", "brand-configs", "acme-da
 const fixtures: Record<string, unknown[]> = JSON.parse(
   readFileSync(join(repoRoot, "examples", "fixtures", "revenue.json"), "utf-8"),
 );
+const revenue = inspectDataset(join(repoRoot, "examples", "fixtures", "revenue.csv"));
+fixtures[revenue.dataRef] = resolveDataset(revenue.dataRef);
 const specs = [
   {
     component: "DashboardGrid",
@@ -64,13 +67,9 @@ const specs = [
             props: {
               title: "Revenue by Region",
               type: "bar",
-              data: [
-                { label: "NA", value: 875000 },
-                { label: "EMEA", value: 742000 },
-                { label: "APAC", value: 688000 },
-                { label: "LATAM", value: 326000 },
-                { label: "DACH", value: 415000 },
-              ],
+              dataRef: revenue.dataRef,
+              labelKey: "region",
+              valueKey: "revenue",
               format: "currency",
               sort: "desc",
               showLabels: true,
@@ -99,7 +98,7 @@ const specs = [
           spec: {
             component: "DataTable",
             props: {
-              dataRef: "query.revenue_by_region",
+              dataRef: revenue.dataRef,
               columns: [
                 { key: "region", label: "Region", type: "string" },
                 { key: "revenue", label: "Revenue", type: "currency" },

@@ -35,9 +35,58 @@ We benchmarked Claude Sonnet 5.5 (High effort) generating a variety of UI layout
 1. The agent calls `list_components` to see what's available.
 2. The agent outputs a JSON spec (e.g., `{ "component": "DataTable", "props": { "dataRef": "query_1" } }`).
 3. The MCP server validates the spec against a strict Zod schema.
-4. The server renders the HTML, injecting brand tokens (colors, fonts, spacing) automatically.
+4. The server renders the HTML, injecting brand tokens (colors, fonts, spacing) automatically, and saves `output/dashboard-preview.html` in the MCP working directory.
+5. `render_preview` returns only `Success: Dashboard rendered and saved to <absolute_path>`. Open that file to review the dashboard; the HTML never enters the tool response.
 
-The agent never writes CSS. It never hallucinates a hex code. It never inlines data.
+The agent references datasets instead of copying their rows into specs. Legacy inline ChartCard data remains supported.
+
+## Inspect and reference datasets
+
+Call `inspect_dataset` with `{ "path": "./data/sales.xlsx", "sheet": "Sales" }`.
+Absolute paths also work. Relative paths and the preview output are resolved from
+`process.cwd()` of the MCP server, so launch it with your workspace as its working
+directory. Files must be accessible on the machine running the server.
+
+The response contains a short `dataRef`, column names and inferred types, the full
+row count, and only the first three sample rows. Sample strings over 256 characters
+are truncated and flagged with `sampleTruncated`. The complete dataset stays local.
+
+- `.json`: an array of flat records, for example `[{ "region": "NA", "revenue": 875000 }]`.
+- `.csv`: a header row and data rows; quoted commas, multiline fields, and UTF-8 BOMs are supported.
+- `.xlsx`: use the optional `sheet` name or the first non-empty worksheet. The first populated row supplies headers. Saved formula results are read; formulas are not recalculated.
+
+Dates are normalized to ISO strings. CSV numbers and booleans are inferred
+conservatively; leading-zero identifiers stay strings. Mixed columns are reported
+as `mixed`. Missing files, empty sheets, and invalid headers return short text
+errors so the agent can request a corrected path or sheet name.
+
+Use the returned name in a DataTable's existing `dataRef`, or bind a ChartCard:
+
+```json
+{
+  "component": "ChartCard",
+  "props": {
+    "type": "bar",
+    "dataRef": "dataset.<returned-id>",
+    "labelKey": "region",
+    "valueKey": "revenue",
+    "format": "currency"
+  }
+}
+```
+
+Replace the example reference with the actual value returned by `inspect_dataset`.
+A direct file path can also be used as `dataRef` without inspection; it selects
+the default worksheet. Registered names preserve the inspected worksheet and last
+for the server process; re-inspect after restarting. Existing named fixtures such
+as `query.revenue_by_region` continue to work.
+
+ChartCard accepts exactly one of `dataRef` or legacy inline `data`. Reference
+mappings default to `label` and `value`. Referenced charts retain the 1–50-point
+limit and require finite numeric values; summarize larger datasets before charting.
+`validate_spec` checks spec shapes; dataset availability and mapped values are
+checked during rendering. Each successful render replaces the previous preview.
+File reading and parsing stay in the MCP server; renderers receive resolved rows.
 
 ## Quick Start (Claude Desktop)
 
@@ -66,7 +115,8 @@ Restart Claude Desktop, and the dashboard-kit tools will be available.
 Revenue fixtures load first from `examples/fixtures/revenue.json` relative to
 the client's working directory, then from the server package's bundled
 `dist/fixtures/revenue.json`. Bundled fixture use is logged to stderr. If neither
-file exists, tables render their empty state.
+file exists, unresolved named references return a dataset error. An existing empty
+dataset still renders the table's empty state.
 
 ## Layout defaults
 

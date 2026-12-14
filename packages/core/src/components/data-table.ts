@@ -3,7 +3,7 @@ import { z } from "zod";
 export const DataTableSpec = z.object({
   component: z.literal("DataTable"),
   props: z.object({
-    dataRef: z.string(),
+    dataRef: z.string().describe("A named dataset or a .json, .csv, or .xlsx file path relative to the MCP working directory."),
     columns: z
       .array(
         z.object({
@@ -40,7 +40,7 @@ export const dataTableContract = {
     "font.heading",
   ],
   description:
-    "Render a sortable, paginated table from a data reference. Number and currency columns default to right alignment. Never inline rows.",
+    "Render a sortable, paginated table from a named dataset or JSON/CSV/XLSX file reference. Number and currency columns default to right alignment. Never inline rows.",
   example: {
     component: "DataTable",
     props: {

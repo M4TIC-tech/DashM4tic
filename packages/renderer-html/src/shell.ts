@@ -104,7 +104,8 @@ export function renderShell(
       content = renderMetricCard(props);
     } else if (component === "ChartCard") {
       const { props } = ChartCardSpec.parse(spec);
-      content = renderChartCard(props);
+      content = renderChartCard(props,
+        props.dataRef === undefined ? undefined : resolveDataRef(props.dataRef, fixtures));
     } else if (component === "DonutChart") {
       const { props } = DonutChartSpec.parse(spec);
       content = renderDonutChart(props);

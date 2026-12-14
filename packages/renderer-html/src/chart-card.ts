@@ -5,8 +5,34 @@ function coordinate(value: number): string {
   return escapeHtml(Number(value.toFixed(2)));
 }
 
-export function renderChartCard(props: ChartCardSpec["props"]): string {
-  const data = [...props.data];
+export function renderChartCard(
+  props: ChartCardSpec["props"],
+  rows?: Record<string, unknown>[],
+): string {
+  let data: { label: string; value: number }[];
+  if (props.dataRef !== undefined) {
+    if (!rows) throw new Error(`ChartCard dataset not resolved: ${props.dataRef}`);
+    if (rows.length < 1 || rows.length > 50) {
+      throw new Error(`ChartCard dataset must contain 1–50 points (received ${rows.length}). Summarize larger datasets first.`);
+    }
+    data = rows.map((row, index) => {
+      const label = row?.[props.labelKey];
+      const rawValue = row?.[props.valueKey];
+      const value = typeof rawValue === "number" ? rawValue
+        : typeof rawValue === "string" && /^[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?$/iu.test(rawValue.trim())
+          ? Number(rawValue) : NaN;
+      if (label === null || label === undefined ||
+          !["string", "number", "boolean"].includes(typeof label)) {
+        throw new Error(`ChartCard row ${index + 1}: missing or invalid label field "${props.labelKey}".`);
+      }
+      if (!Number.isFinite(value)) {
+        throw new Error(`ChartCard row ${index + 1}: field "${props.valueKey}" must be a finite number.`);
+      }
+      return { label: String(label), value };
+    });
+  } else {
+    data = [...props.data];
+  }
   if (props.sort === "asc") {
     data.sort((a, b) => a.value - b.value);
   } else if (props.sort === "desc") {

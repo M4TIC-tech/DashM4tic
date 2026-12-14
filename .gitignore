@@ -3,5 +3,6 @@ dist/
 
 .pnpm-store/
 examples/out/
+/output/
 
 Benchmark Tests/

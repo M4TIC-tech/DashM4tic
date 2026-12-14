@@ -19,7 +19,7 @@ test("chart schemas require exactly one source and default reference mappings", 
   }]) assert.equal(ChartCardSpec.safeParse({ component: "ChartCard", props }).success, false);
   const schema = z.toJSONSchema(ChartCardSpec, { io: "input", target: "draft-7" });
   const alternatives = (schema.properties?.props as { anyOf: { required: string[]; properties: Record<string, unknown> }[] }).anyOf;
-  assert.equal(alternatives.length, 2);
+  assert.equal(alternatives.length, 3);
   assert.ok(alternatives.some((branch) => branch.required.includes("data")));
   assert.ok(alternatives.some((branch) => branch.required.includes("dataRef") && "labelKey" in branch.properties));
 });

@@ -328,6 +328,43 @@ body {
   vector-effect: non-scaling-stroke;
 }
 
+/* Series colors follow the donut's accent/surface/text mixing, and cycle after eight series. */
+.dk-chart-series-0 { --dk-chart-series-color: var(--brand-color-accent, #0a7); }
+.dk-chart-series-1 { --dk-chart-series-color: color-mix(in srgb, var(--brand-color-accent, #0a7) 80%, var(--brand-color-surface, #fff)); }
+.dk-chart-series-2 { --dk-chart-series-color: color-mix(in srgb, var(--brand-color-accent, #0a7) 60%, var(--brand-color-surface, #fff)); }
+.dk-chart-series-3 { --dk-chart-series-color: color-mix(in srgb, var(--brand-color-accent, #0a7) 80%, var(--brand-color-text, #111)); }
+.dk-chart-series-4 { --dk-chart-series-color: color-mix(in srgb, var(--brand-color-accent, #0a7) 60%, var(--brand-color-text, #111)); }
+.dk-chart-series-5 { --dk-chart-series-color: color-mix(in srgb, var(--brand-color-accent, #0a7) 40%, var(--brand-color-surface, #fff)); }
+.dk-chart-series-6 { --dk-chart-series-color: color-mix(in srgb, var(--brand-color-accent, #0a7) 40%, var(--brand-color-text, #111)); }
+.dk-chart-series-7 { --dk-chart-series-color: color-mix(in srgb, var(--brand-color-accent, #0a7) 20%, var(--brand-color-text, #111)); }
+.dk-chart-series-line { stroke: var(--dk-chart-series-color, var(--brand-color-accent, #0a7)); }
+.dk-chart-series-point, .dk-chart-series-bar { fill: var(--dk-chart-series-color, var(--brand-color-accent, #0a7)); }
+
+.dk-chart-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  flex: 0 0 auto;
+  min-width: 0;
+  max-width: 100%;
+  gap: var(--brand-space-sm, 8px) var(--brand-space-md, 16px);
+  list-style: none;
+  margin: var(--brand-space-md, 16px) 0 0;
+  padding: 0;
+  color: var(--brand-color-text, #111);
+  font-family: var(--brand-font-body, sans-serif);
+  font-size: 0.75rem;
+}
+
+.dk-chart-legend-item { display: flex; align-items: center; min-width: 0; max-width: 100%; gap: var(--brand-space-xs, 4px); }
+.dk-chart-legend-label { min-width: 0; overflow-wrap: anywhere; }
+.dk-chart-legend-swatch {
+  flex: 0 0 10px;
+  height: 10px;
+  border-radius: var(--brand-radius-sm, 4px);
+  background: var(--dk-chart-series-color, var(--brand-color-accent, #0a7));
+}
+
 .dk-donut-card {
   padding: var(--brand-space-md, 16px);
   overflow: hidden;

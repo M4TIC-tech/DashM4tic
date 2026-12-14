@@ -15,6 +15,8 @@ const fixtures: Record<string, unknown[]> = JSON.parse(
 );
 const revenue = inspectDataset(join(repoRoot, "examples", "fixtures", "revenue.csv"));
 fixtures[revenue.dataRef] = resolveDataset(revenue.dataRef);
+const countryRevenue = inspectDataset(join(repoRoot, "examples", "fixtures", "revenue-by-country-by-month.csv"));
+fixtures[countryRevenue.dataRef] = resolveDataset(countryRevenue.dataRef);
 const specs = [
   {
     component: "DashboardGrid",
@@ -212,6 +214,17 @@ const previews: {
   fixtures?: Record<string, unknown[]>;
 }[] = [
   { name: "preview", specs },
+  ...(["line", "bar"] as const).map((type) => ({
+    name: `chart-series-${type}`,
+    specs: [{ component: "DashboardGrid" as const, props: { children: [{
+      span: 12,
+      spec: { component: "ChartCard" as const, props: {
+        title: "Monthly Revenue by Country", type, dataRef: countryRevenue.dataRef,
+        x: "date", y: "revenue", seriesBy: "country", aggregate: "sum" as const,
+        format: "currency" as const, showLabels: false,
+      } },
+    }] } }],
+  })),
   { name: "dashboard-four-rows-no-height", specs: fourRowSpecs },
   { name: "dashboard-four-rows-fixed", specs: fixedSpecs },
   ...donutFixtures,

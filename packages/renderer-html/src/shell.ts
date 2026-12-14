@@ -14,6 +14,7 @@ import { renderDataTable } from "./data-table.js";
 import { escapeHtml } from "./html.js";
 import { renderMetricCard } from "./metric-card.js";
 import { renderChartCard } from "./chart-card.js";
+import { isSeriesReference, resolveChartSeries } from "./chart-series.js";
 import { renderDashboardGrid } from "./dashboard-grid.js";
 import { renderDonutChart } from "./donut-chart.js";
 import { renderLeaderboard } from "./leaderboard.js";
@@ -104,8 +105,8 @@ export function renderShell(
       content = renderMetricCard(props);
     } else if (component === "ChartCard") {
       const { props } = ChartCardSpec.parse(spec);
-      content = renderChartCard(props,
-        props.dataRef === undefined ? undefined : resolveDataRef(props.dataRef, fixtures));
+      const rows = props.dataRef === undefined ? undefined : resolveDataRef(props.dataRef, fixtures);
+      content = renderChartCard(props, isSeriesReference(props) ? resolveChartSeries(rows!, props) : rows);
     } else if (component === "DonutChart") {
       const { props } = DonutChartSpec.parse(spec);
       content = renderDonutChart(props);

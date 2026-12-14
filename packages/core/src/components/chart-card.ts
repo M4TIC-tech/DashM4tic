@@ -22,6 +22,22 @@ export const ChartCardSpec = z.object({
       dataRef: z.string().min(1).describe("A named dataset or JSON/CSV/XLSX file path. Resolved data must contain 1–50 points."),
       labelKey: z.string().min(1).default("label"),
       valueKey: z.string().min(1).default("value"),
+      // Prevent this branch from stripping series bindings and accepting them as a simple reference.
+      x: z.never().optional(),
+      y: z.never().optional(),
+      seriesBy: z.never().optional(),
+      aggregate: z.never().optional(),
+    }),
+    chartProps.extend({
+      data: z.never().optional(),
+      dataRef: z.string().min(1).describe("A named dataset or JSON/CSV/XLSX file path. Up to 50 aggregated points per series."),
+      x: z.string().min(1).describe("Numeric or ISO date/time X-axis column; points are always sorted by X."),
+      y: z.string().min(1),
+      seriesBy: z.string().min(1).optional(),
+      aggregate: z.enum(["sum", "avg", "count", "min", "max"]).default("sum")
+        .describe("Combines duplicate X values within each series. Count counts rows; other operations require numeric Y values."),
+      labelKey: z.never().optional(),
+      valueKey: z.never().optional(),
     }),
   ]),
 });
@@ -43,7 +59,7 @@ export const chartCardContract = {
     "font.heading",
   ],
   description:
-    "Render a bar or line chart as inline SVG. Prefer dataRef with labelKey/valueKey for a named dataset or JSON/CSV/XLSX file. Legacy inline data is supported; provide exactly one source. Cap at 50 points; summarize larger datasets first.",
+    "Render an SVG bar or line chart. Use dataRef with x/y, optional seriesBy, and aggregate (sum/avg/count/min/max) for numeric/time series; X is sorted ascending and defaults to sum per point. Or use simple labelKey/valueKey references or legacy inline data. One source only; cap at 50 aggregated points per series.",
   example: {
     component: "ChartCard",
     props: {

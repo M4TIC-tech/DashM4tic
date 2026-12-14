@@ -1,5 +1,7 @@
 import type { ChartCardSpec } from "@m4tic/core";
 import { escapeHtml, formatValue } from "./html.js";
+import { isSeriesReference, type ChartSeries } from "./chart-series.js";
+import { renderSeriesChart, seriesAxisLabel } from "./chart-series-svg.js";
 
 function coordinate(value: number): string {
   return escapeHtml(Number(value.toFixed(2)));
@@ -7,8 +9,23 @@ function coordinate(value: number): string {
 
 export function renderChartCard(
   props: ChartCardSpec["props"],
-  rows?: Record<string, unknown>[],
+  resolved?: Record<string, unknown>[] | ChartSeries[],
 ): string {
+  if (isSeriesReference(props)) {
+    const series = resolved as ChartSeries[] | undefined;
+    if (!series?.length || series.some((group) => !Array.isArray(group.points) || group.points.length < 1 || group.points.length > 50)) {
+      throw new Error("ChartCard requires 1–50 points per resolved series.");
+    }
+    if (props.type === "bar" && series.length === 1) {
+      return renderChartCard({
+        title: props.title, type: "bar", height: props.height, format: props.format,
+        sort: "none", showLabels: props.showLabels,
+        data: series[0].points.map((point) => ({ label: seriesAxisLabel(point.x), value: point.y })),
+      });
+    }
+    return renderSeriesChart(props, series);
+  }
+  const rows = resolved as Record<string, unknown>[] | undefined;
   let data: { label: string; value: number }[];
   if (props.dataRef !== undefined) {
     if (!rows) throw new Error(`ChartCard dataset not resolved: ${props.dataRef}`);

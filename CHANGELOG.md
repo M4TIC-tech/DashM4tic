@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.2.1
+
+### Fixed
+- `render_preview` output directory resolution. Previously used `path.resolve(process.cwd(), "output")`, which fails with EPERM on Windows when Claude Desktop launches the server from `C:\WINDOWS\System32`. Resolution order is now: explicit `outputPath` argument → `DASHBOARD_KIT_OUTPUT_DIR` environment variable → writable `process.cwd()/output` → `os.tmpdir()/dashboard-kit/output` (always writable). Explicit destinations create parent directories and return concise errors on write failure. Success messages always include the absolute file path.
+
+### Added
+- Optional `outputPath` field on `render_preview` tool schema for callers that want to control placement.
+
+### Internal
+- 50 tests passing (7 new for output resolution). Build and typecheck clean.
+
 ## 0.2.0
 
 ### Added

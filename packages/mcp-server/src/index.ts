@@ -82,12 +82,12 @@ server.registerTool(
 server.registerTool(
   "render_preview",
   {
-    description: "Render a dashboard using named datasets or JSON/CSV/XLSX file references. Saves output/dashboard-preview.html relative to the MCP working directory and returns only the absolute path, never HTML. Optional mode: \"light\" | \"dark\"; brand files take precedence.",
-    inputSchema: { specs: z.array(z.unknown()), brandId: z.string(), mode: z.enum(["light", "dark"]).optional() },
+    description: "Render a dashboard using named datasets or JSON/CSV/XLSX file references. Returns only the absolute saved-file path, never HTML. Optional outputPath writes exactly to that absolute or cwd-relative file path. Otherwise uses DASHBOARD_KIT_OUTPUT_DIR, cwd/output if writable, then the OS temp dashboard-kit/output directory. If cwd is not writable, setting DASHBOARD_KIT_OUTPUT_DIR or passing outputPath is recommended. Optional mode: \"light\" | \"dark\"; brand files take precedence.",
+    inputSchema: { specs: z.array(z.unknown()), brandId: z.string(), mode: z.enum(["light", "dark"]).optional(), outputPath: z.string().min(1).optional() },
   },
-  ({ specs, brandId, mode }) => {
+  ({ specs, brandId, mode, outputPath }) => {
     try {
-      const path = savePreview(specs, loadBrandById(brandId, mode));
+      const path = savePreview(specs, loadBrandById(brandId, mode), outputPath);
       return { content: [{ type: "text", text: `Success: Dashboard rendered and saved to ${path}` }] };
     } catch (error) { return errorResult(error); }
   },

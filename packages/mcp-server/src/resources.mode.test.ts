@@ -82,7 +82,11 @@ test("compiled MCP dashboard tools expose optional mode and render dark without 
     for (const name of ["validate_spec", "render_preview"]) {
       const tool = tools.find((entry) => entry.name === name);
       assert.ok(tool);
-      assert.deepEqual(Object.keys(tool.inputSchema.properties ?? {}), ["specs", "brandId", "mode"]);
+      assert.deepEqual(Object.keys(tool.inputSchema.properties ?? {}),
+        name === "render_preview" ? ["specs", "brandId", "mode", "outputPath"] : ["specs", "brandId", "mode"]);
+      if (name === "render_preview") {
+        assert.equal((tool.inputSchema.properties?.outputPath as { type: string }).type, "string");
+      }
       assert.deepEqual(tool.inputSchema.required, ["specs", "brandId"]);
       const mode = tool.inputSchema.properties?.mode as { enum: string[] };
       assert.deepEqual(mode.enum, ["light", "dark"]);

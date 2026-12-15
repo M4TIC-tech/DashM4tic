@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.5.0
+
+### Added
+- `ChartCard` opt-in `controls: true` (series-reference alternative): renders a control panel to switch chart type, X, Y, seriesBy, and aggregate in the browser. The SVG re-renders client-side from datasets embedded in the HTML; the server still renders the initial SVG.
+- Array `dataRef` on the series-reference ChartCard: multiple dataset refs render a dataset selector; switching datasets rebuilds X/Y/seriesBy options and preserves compatible selections where possible.
+- Shared SVG geometry between server and client renderer, guarded by a VM test comparing client-rendered SVG to the server's initial SVG (including date-typed X-axis; timezone-less ISO timestamps interpreted as UTC for deterministic parity).
+- 2 MiB cap on embedded dataset JSON with a concise MCP error (no HTML written when exceeded). Embedded JSON is escaped (`<`, `>`, `&`, quotes, U+2028/U+2029) to prevent script breakout.
+
+### Changed
+- When `controls` is absent or false, output is byte-identical to 0.4.0 (regression-tested). 3a `interactive: true` behavior is unchanged.
+
+### Internal
+- 108 tests passing (20 new). Build, typecheck, and `pnpm demo` clean.
+- No new dependencies. READMEs document `controls`, array `dataRef`, the 2 MiB limit, and CSP notes for the inline script.
+
+### Known visual polish for a future release
+- Curated categorical series palette (OKLCH or hand-tuned) for better perceptual separation at 6–8 series (replaces `color-mix`-derived colors).
+- Control panel styling pass (brand-consistent select styling, spacing, sizing).
+- Add `name`/`id` (or `autocomplete="off"`) to control `<select>` elements to silence Chrome's autofill heuristic warning.
+
 ## 0.3.0
 
 ### Added

@@ -1,4 +1,5 @@
-export const sortingScript = String.raw`
+function tableSortingScript(managedTables: boolean): string {
+  return String.raw`
 (() => {
   function cellValue(row, columnIndex, type) {
     const text = (row.cells[columnIndex]?.textContent ?? "").trim();
@@ -22,7 +23,7 @@ export const sortingScript = String.raw`
 
     headers.forEach((header) => {
       if (header.dataset.sortable !== "true") return;
-
+${managedTables ? '      if (header.closest("[data-dk-table-interactive]")) return;\n' : ""}
       function sortRows() {
         const columnIndex = header.cellIndex;
         const type = header.dataset.type;
@@ -63,3 +64,7 @@ export const sortingScript = String.raw`
   });
 })();
 `;
+}
+
+export const sortingScript = tableSortingScript(false);
+export const managedSortingScript = tableSortingScript(true);

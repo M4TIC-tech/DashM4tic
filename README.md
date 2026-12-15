@@ -91,6 +91,29 @@ limit and require finite numeric values; summarize larger datasets before charti
 checked during rendering. Each successful render replaces the previous preview.
 File reading and parsing stay in the MCP server; renderers receive resolved rows.
 
+## Interactivity
+
+Set `interactive: true` on ChartCard to toggle series using legend buttons. Series
+references also include a Line/Bar selector: both SVG variants and their shared
+axes are rendered on the server, then JavaScript switches existing groups. Inline
+and simple-reference charts retain their specified type. Hidden-series choices
+survive chart-type changes. Omitting `interactive` or setting it to `false` keeps
+the previous HTML unchanged.
+
+Set `filterable: true` on DataTable for case-insensitive substring filtering across
+all columns. Sorting and Prev/Next pagination use the filtered rows together;
+sorting or changing the filter resets to page one. Existing non-filterable tables
+retain their shell sorting and pagination behavior.
+
+Rendering and chart geometry remain server-side. Interactions run locally without
+model calls, external scripts, or dependencies. Each opt-in component includes a
+self-contained, idempotent inline script; user labels stay in escaped DOM values,
+never executable JavaScript. Under a restrictive Content Security Policy, authorize
+the generated inline scripts with matching script hashes, or add matching nonces
+through your embedding pipeline. No nonce is added automatically. If CSP blocks
+scripts, the initial server-rendered dashboard remains visible but controls do not
+run. The embedding policy must also permit the generated styles.
+
 ## Quick Start (Claude Desktop)
 
 Add the following to your `%APPDATA%\Claude\claude_desktop_config.json` (Windows) or `~/Library/Application Support/Claude/claude_desktop_config.json` (macOS).

@@ -1,5 +1,6 @@
 import type { ChartSeries, SeriesChartProps } from "./chart-series.js";
 import { escapeHtml, formatValue } from "./html.js";
+import { chartInteractionScript, chartTypeToggle, interactiveLegend, seriesGroup } from "./chart-interactive.js";
 
 function coordinate(value: number): string {
   return escapeHtml(Number(value.toFixed(6)));
@@ -50,7 +51,7 @@ export function renderSeriesChart(props: SeriesChartProps, series: ChartSeries[]
   const xMagnitude = axes.reduce((largest, [value]) => Math.max(largest, Math.abs(value)), 0) || 1;
   const xMinimum = axes[0][0] / xMagnitude;
   const xRange = axes[axes.length - 1][0] / xMagnitude - xMinimum;
-  const xFraction = (value: string | number): number => props.type === "bar"
+  const xFraction = (value: string | number): number => props.type === "bar" && !props.interactive
     ? (axisIndices.get(order(value))! + 0.5) / axes.length
     : xRange === 0 ? 0.5 : 0.5 / axes.length + (order(value) / xMagnitude - xMinimum) / xRange * (1 - 1 / axes.length);
   const yFraction = (value: number): number => (domainMax - value / magnitude) / range;
@@ -73,36 +74,47 @@ export function renderSeriesChart(props: SeriesChartProps, series: ChartSeries[]
     const rotationStyle = rotateLabels ? ` style="transform-origin: ${xPercent(x(value))} ${yPercent(labelY)};"` : "";
     return `<text class="dk-chart-label dk-chart-x-label${rotationClass}" x="${xPercent(x(value))}" y="${yPercent(labelY)}" text-anchor="${rotateLabels ? "start" : "middle"}"${rotationStyle}><title>${escapeHtml(label)}</title>${escapeHtml(label)}</text>`;
   }).join("");
-  let marks: string;
-  if (props.type === "line") {
-    const paths = series.map((group, index) => {
+  function lineMarks(): string {
+    const pathFor = (group: ChartSeries, index: number): string => {
       const path = group.points.map((point, pointIndex) =>
         `${pointIndex === 0 ? "M" : "L"} ${coordinate(xFraction(point.x))} ${coordinate(yFraction(point.y))}`,
       ).join(" ");
       return `<path class="dk-chart-line dk-chart-series-line ${palette(index)}" d="${escapeHtml(path)}" stroke-width="2" fill="none"><title>${escapeHtml(group.name)}</title></path>`;
-    }).join("");
-    marks = `<svg x="${xPercent(left)}" y="${yPercent(top)}" width="${xPercent(plotWidth)}" height="${yPercent(plotHeight)}" viewBox="0 0 1 1" preserveAspectRatio="none" overflow="visible">${paths}</svg>` +
-      series.map((group, index) => group.points.map((point) =>
+    };
+    const pointsFor = (group: ChartSeries, index: number): string => group.points.map((point) =>
         `<circle class="dk-chart-point dk-chart-series-point ${palette(index)}" cx="${xPercent(x(point.x))}" cy="${yPercent(y(point.y))}" r="3"><title>${tooltip(group, point)}</title></circle>`,
-      ).join("")).join("");
-  } else {
-    const slot = plotWidth / axes.length;
+      ).join("");
+    const plot = (paths: string): string => `<svg x="${xPercent(left)}" y="${yPercent(top)}" width="${xPercent(plotWidth)}" height="${yPercent(plotHeight)}" viewBox="0 0 1 1" preserveAspectRatio="none" overflow="visible">${paths}</svg>`;
+    return props.interactive
+      ? series.map((group, index) => seriesGroup(group.name, index, plot(pathFor(group, index)) + pointsFor(group, index))).join("")
+      : plot(series.map(pathFor).join("")) + series.map(pointsFor).join("");
+  }
+  function barMarks(): string {
+    // Both interactive types share a quantitative X axis; bars fit the smallest interval.
+    const gaps = axes.slice(1).map(([, value], index) => x(value) - x(axes[index][1]));
+    const slot = props.interactive ? Math.min(plotWidth / axes.length, ...gaps) : plotWidth / axes.length;
     const groupWidth = slot * 0.76;
     const barSlot = groupWidth / series.length;
     const zeroY = y(0);
-    marks = series.map((group, index) => group.points.map((point) => {
+    return series.map((group, index) => {
+      const bars = group.points.map((point) => {
       const center = x(point.x) - groupWidth / 2 + (index + 0.5) * barSlot;
       const barY = Math.min(zeroY, y(point.y));
       const label = props.showLabels
         ? `<text class="dk-chart-data-label" x="${xPercent(center)}" y="${yPercent(barY)}" dy="-6" text-anchor="middle" font-size="10" fill="var(--brand-color-text,#111)">${compact(point.y)}</text>` : "";
       return `<rect class="dk-chart-bar dk-chart-series-bar ${palette(index)}" x="${xPercent(center - barSlot * 0.42)}" y="${yPercent(barY)}" width="${xPercent(barSlot * 0.84)}" height="${yPercent(Math.abs(zeroY - y(point.y)))}" rx="2"><title>${tooltip(group, point)}</title></rect>${label}`;
-    }).join("")).join("");
+      }).join("");
+      return props.interactive ? seriesGroup(group.name, index, bars) : bars;
+    }).join("");
   }
+  const marks = props.interactive
+    ? `<g data-dk-chart-type="line"${props.type === "bar" ? " hidden" : ""}>${lineMarks()}</g><g data-dk-chart-type="bar"${props.type === "line" ? " hidden" : ""}>${barMarks()}</g>`
+    : props.type === "line" ? lineMarks() : barMarks();
   const title = props.title === undefined ? "" : `<div class="dk-chart-title">${escapeHtml(props.title)}</div>`;
-  const legend = `<ul class="dk-chart-legend" aria-label="Chart series">${series.map((group, index) =>
+  const legend = props.interactive ? interactiveLegend(series.map((group) => group.name)) : `<ul class="dk-chart-legend" aria-label="Chart series">${series.map((group, index) =>
     `<li class="dk-chart-legend-item"><span class="dk-chart-legend-swatch ${palette(index)}" aria-hidden="true"></span><span class="dk-chart-legend-label">${escapeHtml(group.name)}</span></li>`,
   ).join("")}</ul>`;
-  const minSlot = props.type === "bar" ? Math.max(80, series.length * 24) : 80;
+  const minSlot = props.type === "bar" || props.interactive ? Math.max(80, series.length * 24) : 80;
   const name = props.title ?? (props.type === "bar" ? "Bar chart" : "Line chart");
-  return `<div class="dk-card dk-chart" style="--dk-chart-height: ${coordinate(height)}px;">${title}<div class="dk-chart-body"><div class="dk-chart-scroll"><svg class="dk-chart-svg" xmlns="http://www.w3.org/2000/svg" width="${coordinate(width)}" height="${coordinate(height)}" style="width: 100%; height: 100%; min-width: max(100%, calc(${escapeHtml(axes.length)} * ${escapeHtml(minSlot)}px), 600px);" role="img" aria-label="${escapeHtml(name)}"><title>${escapeHtml(name)}</title>${grid}${marks}${labels}</svg></div></div>${legend}</div>`;
+  return `<div class="dk-card dk-chart"${props.interactive ? " data-dk-chart-interactive" : ""} style="--dk-chart-height: ${coordinate(height)}px;">${title}${props.interactive ? chartTypeToggle(props.type) : ""}<div class="dk-chart-body"><div class="dk-chart-scroll"><svg class="dk-chart-svg" xmlns="http://www.w3.org/2000/svg" width="${coordinate(width)}" height="${coordinate(height)}" style="width: 100%; height: 100%; min-width: max(100%, calc(${escapeHtml(axes.length)} * ${escapeHtml(minSlot)}px), 600px);" role="img" aria-label="${escapeHtml(name)}"><title>${escapeHtml(name)}</title>${grid}${marks}${labels}</svg></div></div>${legend}${props.interactive ? chartInteractionScript : ""}</div>`;
 }

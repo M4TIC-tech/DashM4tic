@@ -1,5 +1,6 @@
 import type { DataTableSpec } from "@m4tic/core";
 import { escapeHtml, formatValue } from "./html.js";
+import { tableInteractionScript } from "./table-interactive.js";
 
 const paginationScript = String.raw`<script>
 (() => {
@@ -49,7 +50,7 @@ export function renderDataTable(
   const headers = columns
     .map(
       (column) =>
-        `<th class="dk-th dk-text-${escapeHtml(column.align)}" data-sortable="${escapeHtml(column.sortable)}" data-type="${escapeHtml(column.type)}">${escapeHtml(column.label)}</th>`,
+        `<th class="dk-th dk-text-${escapeHtml(column.align)}" data-sortable="${escapeHtml(column.sortable)}" data-type="${escapeHtml(column.type)}"${props.filterable && column.sortable ? ' aria-sort="none"' : ""}>${escapeHtml(column.label)}</th>`,
     )
     .join("");
   const body = rows
@@ -69,11 +70,13 @@ export function renderDataTable(
       `<button class="dk-pagination-button" type="button" data-page-prev disabled>Prev</button>` +
       `<span data-page-label aria-live="polite">Page 1 of ${escapeHtml(Math.ceil(rows.length / pageSize))}</span>` +
       `<button class="dk-pagination-button" type="button" data-page-next>Next</button>` +
-      `</nav>${paginationScript}`
+      `</nav>${props.filterable ? "" : paginationScript}`
     : "";
+  const filter = props.filterable
+    ? `<input class="dk-table-filter" type="search" placeholder="Filter…" aria-label="Filter table">` : "";
   return (
-    `<div class="dk-card dk-table-wrapper"${paginated ? ` data-page-size="${escapeHtml(pageSize)}"` : ""}><div class="dk-table-scroll" style="--dk-table-max-height: ${escapeHtml(maxHeight)};">` +
+    `<div class="dk-card dk-table-wrapper"${props.filterable ? " data-dk-table-interactive" : ""}${paginated || props.filterable ? ` data-page-size="${escapeHtml(pageSize)}"` : ""}>${filter}<div class="dk-table-scroll" style="--dk-table-max-height: ${escapeHtml(maxHeight)};">` +
     `<table class="dk-table"><thead><tr>${headers}</tr></thead><tbody>${body}</tbody></table></div>` +
-    `${pagination}</div>`
+    `${pagination}${props.filterable ? tableInteractionScript : ""}</div>`
   );
 }

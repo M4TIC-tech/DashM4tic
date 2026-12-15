@@ -19,8 +19,8 @@ import { renderDashboardGrid } from "./dashboard-grid.js";
 import { renderDonutChart } from "./donut-chart.js";
 import { renderLeaderboard } from "./leaderboard.js";
 import { renderProgressBar } from "./progress-bar.js";
-import { sortingScript } from "./scripts.js";
-import { stylesheet } from "./styles.js";
+import { managedSortingScript, sortingScript } from "./scripts.js";
+import { interactiveStylesheet, stylesheet } from "./styles.js";
 
 function cssKey(value: string): string {
   return escapeHtml(
@@ -84,6 +84,8 @@ export function renderShell(
     ),
   ].join("");
   const styles = `:root{${variables}}${stylesheet}`;
+  let hasInteractiveChart = false;
+  let hasFilterableTable = false;
 
   function renderComponent(spec: unknown, fixtures: Record<string, unknown[]>): string {
     const component =
@@ -96,6 +98,7 @@ export function renderShell(
 
     if (component === "DataTable") {
       const { props } = DataTableSpec.parse(spec);
+      hasFilterableTable ||= props.filterable;
       const rows = resolveDataRef(props.dataRef, fixtures);
       // Pagination is opt-in even though the contract retains its pageSize default.
       const input = spec as { props: { pageSize?: number } };
@@ -105,6 +108,7 @@ export function renderShell(
       content = renderMetricCard(props);
     } else if (component === "ChartCard") {
       const { props } = ChartCardSpec.parse(spec);
+      hasInteractiveChart ||= props.interactive === true;
       const rows = props.dataRef === undefined ? undefined : resolveDataRef(props.dataRef, fixtures);
       content = renderChartCard(props, isSeriesReference(props) ? resolveChartSeries(rows!, props) : rows);
     } else if (component === "DonutChart") {
@@ -148,7 +152,7 @@ export function renderShell(
     .join("");
 
   return (
-    `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Dashboard Kit Preview</title><style>${styles}</style></head>` +
-    `<body><main class="dk-grid dk-shell">${components}</main><script>${sortingScript}</script></body></html>`
+    `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Dashboard Kit Preview</title><style>${styles}${hasInteractiveChart || hasFilterableTable ? interactiveStylesheet : ""}</style></head>` +
+    `<body><main class="dk-grid dk-shell">${components}</main><script>${hasFilterableTable ? managedSortingScript : sortingScript}</script></body></html>`
   );
 }

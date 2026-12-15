@@ -2,6 +2,7 @@ import type { ChartCardSpec } from "@m4tic/core";
 import { escapeHtml, formatValue } from "./html.js";
 import { isSeriesReference, type ChartSeries } from "./chart-series.js";
 import { renderSeriesChart, seriesAxisLabel } from "./chart-series-svg.js";
+import { chartInteractionScript, interactiveLegend, seriesGroup } from "./chart-interactive.js";
 
 function coordinate(value: number): string {
   return escapeHtml(Number(value.toFixed(2)));
@@ -16,7 +17,7 @@ export function renderChartCard(
     if (!series?.length || series.some((group) => !Array.isArray(group.points) || group.points.length < 1 || group.points.length > 50)) {
       throw new Error("ChartCard requires 1–50 points per resolved series.");
     }
-    if (props.type === "bar" && series.length === 1) {
+    if (props.type === "bar" && series.length === 1 && !props.interactive) {
       return renderChartCard({
         title: props.title, type: "bar", height: props.height, format: props.format,
         sort: "none", showLabels: props.showLabels,
@@ -145,6 +146,9 @@ export function renderChartCard(
     ? `<div class="dk-chart-title">${escapeHtml(props.title)}</div>`
     : "";
   const chartName = props.title ?? (props.type === "bar" ? "Bar chart" : "Line chart");
+  const displayMarks = props.interactive
+    ? `<g data-dk-chart-type="${escapeHtml(props.type)}">${seriesGroup(props.title ?? "Series", 0, marks)}</g>` : marks;
+  const legend = props.interactive ? interactiveLegend([props.title ?? "Series"]) : "";
 
-  return `<div class="dk-card dk-chart" style="--dk-chart-height: ${coordinate(height)}px;">${title}<div class="dk-chart-body"><div class="dk-chart-scroll"><svg class="dk-chart-svg" xmlns="http://www.w3.org/2000/svg" width="${coordinate(width)}" height="${coordinate(height)}" style="width: 100%; height: 100%; min-width: max(100%, calc(${escapeHtml(data.length)} * 80px), 600px);" role="img" aria-label="${escapeHtml(chartName)}"><title>${escapeHtml(chartName)}</title>${grid}${marks}${labels}</svg></div></div></div>`;
+  return `<div class="dk-card dk-chart"${props.interactive ? " data-dk-chart-interactive" : ""} style="--dk-chart-height: ${coordinate(height)}px;">${title}<div class="dk-chart-body"><div class="dk-chart-scroll"><svg class="dk-chart-svg" xmlns="http://www.w3.org/2000/svg" width="${coordinate(width)}" height="${coordinate(height)}" style="width: 100%; height: 100%; min-width: max(100%, calc(${escapeHtml(data.length)} * 80px), 600px);" role="img" aria-label="${escapeHtml(chartName)}"><title>${escapeHtml(chartName)}</title>${grid}${displayMarks}${labels}</svg></div></div>${legend}${props.interactive ? chartInteractionScript : ""}</div>`;
 }

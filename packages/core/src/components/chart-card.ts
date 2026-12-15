@@ -7,6 +7,7 @@ const chartProps = z.object({
   format: z.enum(["currency", "percent", "number"]).default("number"),
   sort: z.enum(["none", "asc", "desc"]).default("desc"),
   showLabels: z.boolean().default(true),
+  interactive: z.boolean().optional(),
 });
 
 export const ChartCardSpec = z.object({

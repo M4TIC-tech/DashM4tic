@@ -214,6 +214,28 @@ const previews: {
   fixtures?: Record<string, unknown[]>;
 }[] = [
   { name: "preview", specs },
+  {
+    name: "chart-interactive",
+    specs: [{ component: "DashboardGrid", props: { children: [{ span: 12, spec: {
+      component: "ChartCard", props: {
+        title: "Interactive Monthly Revenue", type: "line", dataRef: countryRevenue.dataRef,
+        x: "date", y: "revenue", seriesBy: "country", aggregate: "sum", format: "currency",
+        interactive: true, showLabels: false,
+      },
+    } }] } }],
+  },
+  {
+    name: "table-filterable",
+    specs: [{ component: "DashboardGrid", props: { children: [{ span: 12, spec: {
+      component: "DataTable", props: {
+        dataRef: "query.revenue_by_region", filterable: true, pageSize: 10,
+        columns: [
+          { key: "region", label: "Region", type: "string", sortable: true },
+          { key: "revenue", label: "Revenue", type: "currency", sortable: true },
+        ],
+      },
+    } }] } }],
+  },
   ...(["line", "bar"] as const).map((type) => ({
     name: `chart-series-${type}`,
     specs: [{ component: "DashboardGrid" as const, props: { children: [{

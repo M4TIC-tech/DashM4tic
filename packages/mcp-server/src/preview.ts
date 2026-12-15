@@ -23,8 +23,12 @@ export function savePreview(specs: unknown[], brand: BrandConfig, outputPath?: s
         typeof spec.props !== "object" || spec.props === null) return;
     const props = spec.props;
     const component = "component" in spec ? spec.component : undefined;
-    if ((component === "DataTable" || component === "ChartCard") &&
-        "dataRef" in props && typeof props.dataRef === "string") refs.add(props.dataRef);
+    if ((component === "DataTable" || component === "ChartCard") && "dataRef" in props) {
+      if (typeof props.dataRef === "string") refs.add(props.dataRef);
+      else if (component === "ChartCard" && Array.isArray(props.dataRef)) {
+        for (const ref of props.dataRef) if (typeof ref === "string") refs.add(ref);
+      }
+    }
     if (component === "DashboardGrid" && "children" in props && Array.isArray(props.children)) {
       for (const child of props.children) visit(child.spec);
     }

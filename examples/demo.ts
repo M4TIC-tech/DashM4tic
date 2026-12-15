@@ -17,6 +17,10 @@ const revenue = inspectDataset(join(repoRoot, "examples", "fixtures", "revenue.c
 fixtures[revenue.dataRef] = resolveDataset(revenue.dataRef);
 const countryRevenue = inspectDataset(join(repoRoot, "examples", "fixtures", "revenue-by-country-by-month.csv"));
 fixtures[countryRevenue.dataRef] = resolveDataset(countryRevenue.dataRef);
+const controlsRevenue = inspectDataset(join(repoRoot, "examples", "fixtures", "revenue-controls.csv"));
+const alternateRevenue = inspectDataset(join(repoRoot, "examples", "fixtures", "revenue-controls-alternate.csv"));
+fixtures[controlsRevenue.dataRef] = resolveDataset(controlsRevenue.dataRef);
+fixtures[alternateRevenue.dataRef] = resolveDataset(alternateRevenue.dataRef);
 const specs = [
   {
     component: "DashboardGrid",
@@ -214,6 +218,17 @@ const previews: {
   fixtures?: Record<string, unknown[]>;
 }[] = [
   { name: "preview", specs },
+  ...[false, true].map((multiple) => ({
+    name: multiple ? "chart-dataset-picker" : "chart-controls",
+    specs: [{ component: "DashboardGrid" as const, props: { children: [{ span: 12, spec: {
+      component: "ChartCard" as const, props: {
+        title: "Explore Revenue, Units, and Profit", type: "line" as const, controls: true,
+        dataRef: multiple ? [controlsRevenue.dataRef, alternateRevenue.dataRef] : controlsRevenue.dataRef,
+        x: "date", y: "revenue", seriesBy: "country", aggregate: "sum" as const,
+        format: "currency" as const, showLabels: false,
+      },
+    } }] } }],
+  })),
   {
     name: "chart-interactive",
     specs: [{ component: "DashboardGrid", props: { children: [{ span: 12, spec: {

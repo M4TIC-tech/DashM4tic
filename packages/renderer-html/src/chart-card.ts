@@ -3,6 +3,8 @@ import { escapeHtml, formatValue } from "./html.js";
 import { isSeriesReference, type ChartSeries } from "./chart-series.js";
 import { renderSeriesChart, seriesAxisLabel } from "./chart-series-svg.js";
 import { chartInteractionScript, interactiveLegend, seriesGroup } from "./chart-interactive.js";
+import { renderControlsChart } from "./chart-controls.js";
+import type { ControlDatasets } from "./chart-controls-svg.js";
 
 function coordinate(value: number): string {
   return escapeHtml(Number(value.toFixed(2)));
@@ -11,8 +13,13 @@ function coordinate(value: number): string {
 export function renderChartCard(
   props: ChartCardSpec["props"],
   resolved?: Record<string, unknown>[] | ChartSeries[],
+  controlDatasets?: ControlDatasets,
 ): string {
   if (isSeriesReference(props)) {
+    if (props.controls === true) {
+      if (!controlDatasets) throw new Error("Chart controls require resolved datasets; use renderShell.");
+      return renderControlsChart(props, controlDatasets);
+    }
     const series = resolved as ChartSeries[] | undefined;
     if (!series?.length || series.some((group) => !Array.isArray(group.points) || group.points.length < 1 || group.points.length > 50)) {
       throw new Error("ChartCard requires 1–50 points per resolved series.");

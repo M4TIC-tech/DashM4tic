@@ -2,10 +2,10 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { extname, resolve } from "node:path";
 import { read, utils } from "xlsx";
+import { inferDatasetColumns } from "@m4tic/core";
 
 type Cell = string | number | boolean | null;
 type Row = Record<string, Cell>;
-type ColumnType = "string" | "number" | "boolean" | "date" | "null" | "mixed";
 type Source = { path: string; sheet?: string };
 const registry = new Map<string, Source>();
 const numericText = /^-?(?:0|[1-9]\d*)(?:\.\d+)?(?:e[+-]?\d+)?$/iu;
@@ -26,17 +26,6 @@ function cell(value: unknown, csv = false): Cell {
     return value;
   }
   throw new Error("Datasets must contain flat records with text, finite numbers, booleans, dates, or null cells.");
-}
-
-function columnType(values: Cell[]): ColumnType {
-  const types = new Set(values.filter((value) => value !== null).map((value) => {
-    if (typeof value === "string" && /^\d{4}-\d{2}-\d{2}(?:T.*)?$/u.test(value)) {
-      const date = new Date(value);
-      if (Number.isFinite(date.getTime()) && date.toISOString().startsWith(value.slice(0, 10))) return "date";
-    }
-    return typeof value as "string" | "number" | "boolean";
-  }));
-  return types.size === 0 ? "null" : types.size === 1 ? [...types][0] : "mixed";
 }
 
 /** Read user paths relative to the MCP client's working directory, never the install directory. */
@@ -101,7 +90,7 @@ export function readDataset(path: string, sheet?: string) {
     path: absolutePath,
     sheet: extension === ".xlsx" ? selectedSheet : undefined,
     rows,
-    columns: columns.map((name) => ({ name, type: columnType(rows.map((row) => row[name])) })),
+    columns: inferDatasetColumns(rows, columns),
   };
 }
 

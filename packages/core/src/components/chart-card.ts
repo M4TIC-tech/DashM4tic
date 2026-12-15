@@ -31,7 +31,8 @@ export const ChartCardSpec = z.object({
     }),
     chartProps.extend({
       data: z.never().optional(),
-      dataRef: z.string().min(1).describe("A named dataset or JSON/CSV/XLSX file path. Up to 50 aggregated points per series."),
+      dataRef: z.union([z.string().min(1), z.array(z.string().min(1)).min(1)])
+        .describe("Named datasets or JSON/CSV/XLSX paths. Multiple references require controls: true. Up to 50 aggregated points per series."),
       x: z.string().min(1).describe("Numeric or ISO date/time X-axis column; points are always sorted by X."),
       y: z.string().min(1),
       seriesBy: z.string().min(1).optional(),
@@ -39,7 +40,9 @@ export const ChartCardSpec = z.object({
         .describe("Combines duplicate X values within each series. Count counts rows; other operations require numeric Y values."),
       labelKey: z.never().optional(),
       valueKey: z.never().optional(),
-    }),
+      controls: z.boolean().optional(),
+    }).refine((props) => !Array.isArray(props.dataRef) || props.dataRef.length <= 1 || props.controls === true,
+      { message: "multiple dataRefs require controls: true", path: ["dataRef"] }),
   ]),
 });
 

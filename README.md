@@ -114,6 +114,37 @@ through your embedding pipeline. No nonce is added automatically. If CSP blocks
 scripts, the initial server-rendered dashboard remains visible but controls do not
 run. The embedding policy must also permit the generated styles.
 
+## Chart exploration controls
+
+On a series-reference ChartCard, set `controls: true` with `dataRef`, `x`, and `y`.
+The saved dashboard includes accessible selectors for chart type, X, numeric Y,
+series grouping, and aggregation. Controls support categorical, numeric, and date
+X columns. Use `dataRef: ["dataset.sales", "dataset.forecast"]` to add a dataset
+picker; arrays with multiple entries require `controls: true`. A single-entry
+array also works. References are deduplicated across the document. In the controls
+renderer, ISO timestamps without a timezone are interpreted as UTC.
+
+Unlike `interactive: true`, which only toggles pre-rendered groups, `controls: true`
+embeds the selected datasets and uses a shared, dependency-free SVG renderer in the
+browser. Initial server SVG and browser SVG use the same pure function. Changing
+selectors makes no model or MCP calls. Legend toggles still work; hidden choices
+survive type/value changes and reset when dataset or grouping changes. Dataset
+changes preserve compatible field selections and reset missing fields. More than
+50 aggregated points per series shows an inline message after a selection change.
+
+The combined escaped UTF-8 dataset JSON is limited to **2 MiB per document**.
+Oversized bundles fail before writing a preview, leaving any existing preview
+unchanged. Embedded JSON escapes HTML delimiters and Unicode line separators.
+The full rows are stored in the HTML file, never returned in the MCP tool response;
+anyone receiving that file can inspect the embedded data.
+
+Controls imply legend interactivity and use one inline script per document plus
+one non-executable JSON block. A restrictive CSP must authorize the generated
+executable script using its hash or a nonce added by the embedding pipeline. No
+`eval`/`unsafe-eval`, external library, or network request is needed. Allow the
+generated styles as well. With controls absent or false, 0.4.0 HTML and Phase 3a
+interactivity remain unchanged.
+
 ## Quick Start (Claude Desktop)
 
 Add the following to your `%APPDATA%\Claude\claude_desktop_config.json` (Windows) or `~/Library/Application Support/Claude/claude_desktop_config.json` (macOS).

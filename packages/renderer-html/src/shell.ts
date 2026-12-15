@@ -20,7 +20,9 @@ import { renderDonutChart } from "./donut-chart.js";
 import { renderLeaderboard } from "./leaderboard.js";
 import { renderProgressBar } from "./progress-bar.js";
 import { managedSortingScript, sortingScript } from "./scripts.js";
-import { interactiveStylesheet, stylesheet } from "./styles.js";
+import { controlsStylesheet, interactiveStylesheet, stylesheet } from "./styles.js";
+import { prepareControlDatasets } from "./chart-controls.js";
+import { chartControlsClientScript } from "./chart-controls-client.js";
 
 function cssKey(value: string): string {
   return escapeHtml(
@@ -61,6 +63,7 @@ export function renderShell(
   if (!validation.ok) {
     return `<!doctype html><html><body><pre>${escapeHtml(validation.errors.join("\n"))}</pre></body></html>`;
   }
+  const controlData = prepareControlDatasets(specs, fixtures);
 
   const variables = [
     ...Object.entries(brand.colors ?? {}).flatMap(
@@ -108,9 +111,12 @@ export function renderShell(
       content = renderMetricCard(props);
     } else if (component === "ChartCard") {
       const { props } = ChartCardSpec.parse(spec);
-      hasInteractiveChart ||= props.interactive === true;
-      const rows = props.dataRef === undefined ? undefined : resolveDataRef(props.dataRef, fixtures);
-      content = renderChartCard(props, isSeriesReference(props) ? resolveChartSeries(rows!, props) : rows);
+      const controlled = isSeriesReference(props) && props.controls === true;
+      hasInteractiveChart ||= props.interactive === true || controlled;
+      const ref = Array.isArray(props.dataRef) ? props.dataRef[0] : props.dataRef;
+      const rows = ref === undefined ? undefined : resolveDataRef(ref, fixtures);
+      content = controlled ? renderChartCard(props, undefined, controlData!.datasets)
+        : renderChartCard(props, isSeriesReference(props) ? resolveChartSeries(rows!, props) : rows);
     } else if (component === "DonutChart") {
       const { props } = DonutChartSpec.parse(spec);
       content = renderDonutChart(props);
@@ -152,7 +158,7 @@ export function renderShell(
     .join("");
 
   return (
-    `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Dashboard Kit Preview</title><style>${styles}${hasInteractiveChart || hasFilterableTable ? interactiveStylesheet : ""}</style></head>` +
-    `<body><main class="dk-grid dk-shell">${components}</main><script>${hasFilterableTable ? managedSortingScript : sortingScript}</script></body></html>`
+    `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Dashboard Kit Preview</title><style>${styles}${hasInteractiveChart || hasFilterableTable ? interactiveStylesheet : ""}${controlData ? controlsStylesheet : ""}</style>${controlData ? `<script type="application/json" id="dk-datasets">${controlData.json}</script>` : ""}</head>` +
+    `<body><main class="dk-grid dk-shell">${components}</main><script>${hasFilterableTable ? managedSortingScript : sortingScript}</script>${controlData ? `<script>${chartControlsClientScript()}</script>` : ""}</body></html>`
   );
 }

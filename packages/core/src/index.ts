@@ -17,3 +17,5 @@ export type { BaseMode } from "./brand.js";
 export { contracts } from "./contracts.js";
 export type { ComponentContract } from "./contracts.js";
 export { estimateTokens, validateSpec } from "./validate.js";
+export { inferDatasetColumns } from "./dataset-columns.js";
+export type { DatasetColumn } from "./dataset-columns.js";

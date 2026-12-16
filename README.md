@@ -1,10 +1,12 @@
-# Token-Efficient MCP
+# DashM4tic
 
 **Cut your AI agent's token bill by ~92% on repetitive UI generation while guaranteeing brand consistency and schema validation.**
 
-Agents are great at logic, but terrible at writing HTML/CSS from scratch. Every time you ask an agent to "build a dashboard", it burns thousands of tokens writing boilerplate `<table>` markup, guessing hex codes, and inventing CSS layouts. 
+Agents are great at logic, but terrible at writing HTML/CSS from scratch. Every time you ask an agent to "build a dashboard", it burns thousands of tokens writing boilerplate `<table>` markup, guessing hex codes, and inventing CSS layouts.
 
-`Token-Efficient MCP` is a Model Context Protocol (MCP) server that gives agents a declarative UI language. Instead of generating code, the agent outputs a tiny JSON spec. The kit validates it against Zod schemas and renders pixel-perfect, responsive, brand-compliant HTML.
+`DashM4tic` is a Model Context Protocol (MCP) server that gives agents a declarative UI language. Instead of generating code, the agent outputs a tiny JSON spec. The kit validates it against Zod schemas and renders pixel-perfect, responsive, brand-compliant HTML.
+
+> The GitHub repository is **DashM4tic**. Published npm packages remain under the `@m4tic` scope (`@m4tic/mcp-server`, `@m4tic/renderer-html`, `@m4tic/core`).
 
 ## The Numbers
 
@@ -25,9 +27,9 @@ We benchmarked Claude Sonnet 5.5 (High effort) generating a variety of UI layout
 
 ## Components
 
-- **`DataTable`** — Sortable, paginated table with sticky headers and empty state.
+- **`DataTable`** — Sortable, paginated table with sticky headers and empty state. Optional client-side filtering (`filterable: true`).
 - **`MetricCard`** — KPI card with trend indicators (up/down/flat).
-- **`ChartCard`** — Inline SVG bar/line charts with deterministic sorting and axis scaling.
+- **`ChartCard`** — Inline SVG bar and line charts. Supports inline data, simple `dataRef` + `labelKey`/`valueKey`, or multi-series references with `x`/`y`/`seriesBy`/`aggregate`. Optional legend/type interactivity (`interactive: true`) and browser-side exploration controls (`controls: true`).
 - **`DonutChart`** — SVG donut chart with legend and automatic color mixing.
 - **`Leaderboard`** — Ranked list with trend indicators and truncation.
 - **`ProgressBar`** — Labelled progress track with percentage fill.
@@ -91,14 +93,44 @@ limit and require finite numeric values; summarize larger datasets before charti
 checked during rendering. Each successful render replaces the previous preview.
 File reading and parsing stay in the MCP server; renderers receive resolved rows.
 
+## Multi-series charts
+
+A ChartCard can also use a series-reference shape: `dataRef` (string or array of strings) with `x`, `y`, optional `seriesBy`, `aggregate`, and `format`.
+
+```json
+{
+  "component": "ChartCard",
+  "props": {
+    "type": "line",
+    "title": "Revenue by Country",
+    "dataRef": "dataset.<returned-id>",
+    "x": "date",
+    "y": "revenue",
+    "seriesBy": "country",
+    "aggregate": "sum",
+    "format": "currency"
+  }
+}
+```
+
+- `type`: `"line"` or `"bar"`. Bars become grouped bars when `seriesBy` is set.
+- `x`: numeric or ISO date/time column; points are always sorted by X (chronological for dates).
+- `y`: numeric value column.
+- `seriesBy`: optional grouping column. Each unique value becomes a separate series with its own color and legend entry.
+- `aggregate`: `"sum"` (default) | `"avg"` | `"count"` | `"min"` | `"max"` — combines duplicate X values within each series.
+- `format`: `"number"` | `"currency"` | `"percent"`.
+- 50 aggregated points per series; exceeding returns an explicit error instead of truncating.
+
+ChartCard's props union has three alternatives: inline `data`; `dataRef` + `labelKey`/`valueKey`; or the series-reference shape above. Existing inline and simple-reference specs remain valid.
+
 ## Interactivity
 
 Set `interactive: true` on ChartCard to toggle series using legend buttons. Series
 references also include a Line/Bar selector: both SVG variants and their shared
 axes are rendered on the server, then JavaScript switches existing groups. Inline
 and simple-reference charts retain their specified type. Hidden-series choices
-survive chart-type changes. Omitting `interactive` or setting it to `false` keeps
-the previous HTML unchanged.
+survive chart-type changes. Omitting `interactive` or setting it to `false` leaves
+the output unchanged.
 
 Set `filterable: true` on DataTable for case-insensitive substring filtering across
 all columns. Sorting and Prev/Next pagination use the filtered rows together;
@@ -142,8 +174,8 @@ Controls imply legend interactivity and use one inline script per document plus
 one non-executable JSON block. A restrictive CSP must authorize the generated
 executable script using its hash or a nonce added by the embedding pipeline. No
 `eval`/`unsafe-eval`, external library, or network request is needed. Allow the
-generated styles as well. With controls absent or false, 0.4.0 HTML and Phase 3a
-interactivity remain unchanged.
+generated styles as well. With controls absent or false, output is unchanged from
+earlier releases and Phase 3a interactivity is preserved.
 
 ## Quick Start (Claude Desktop)
 
@@ -154,20 +186,20 @@ No cloning or installation required—the server is fetched automatically via `n
 ```json
 {
   "mcpServers": {
-    "token-efficient-mcp": {
+    "dashm4tic": {
       "command": "npx",
       "args": [
         "-y",
-        "@m4tic/mcp-server@0.1.5"
+        "@m4tic/mcp-server@0.5.0"
       ]
     }
   }
 }
 ```
 
-Restart Claude Desktop, and the dashboard-kit tools will be available.
+Restart Claude Desktop, and the DashM4tic tools will be available.
 
-*(Note: By default, the server looks for brand configs in your local `examples/brand-configs/` folder. If you are using it via `npx`, it will gracefully fall back to the default light or dark theme if custom brand files are not found).*
+*(Note: `dashm4tic` is just the display key in Claude's config — any name works. By default, the server looks for brand configs in your local `examples/brand-configs/` folder. If you are using it via `npx`, it will gracefully fall back to the default light or dark theme if custom brand files are not found).*
 
 Revenue fixtures load first from `examples/fixtures/revenue.json` relative to
 the client's working directory, then from the server package's bundled
@@ -177,15 +209,21 @@ dataset still renders the table's empty state.
 
 ## Theme & Branding
 
-Agents can request a specific theme mode without needing a custom brand file. Pass `"mode": "dark"` to the `render_preview` or `validate_spec` tools to switch the entire dashboard to a dark palette. 
+Agents can request a specific theme mode without needing a custom brand file. Pass `"mode": "dark"` to the `render_preview` or `validate_spec` tools to switch the entire dashboard to a dark palette.
 
 If you supply a custom brand file path in `brandId`, the `mode` inside that file will always take precedence over the requested runtime mode.
 
 ## Features
+
 - **Brand Enforcement:** Injects brand tokens via CSS variables at render time. Zero hard-coded hex codes.
 - **Light/Dark Mode:** Supports full brand inheritance. Pass just `"mode": "dark"` and the server builds a coherent dark theme.
 - **Zod Validation:** Rejects malformed specs before they hit the UI.
-- **Client-side Pagination:** Tables can be paginated without a page reload. Pass `pageSize` to the `DataTable` component.
+- **Local Dataset Ingestion:** Inspect JSON, CSV, and XLSX files server-side via `inspect_dataset`; agents work with compact column summaries instead of raw rows.
+- **Token-Efficient Previews:** `render_preview` writes the HTML to disk and returns only the saved path — the full document never enters the model's context.
+- **Multi-Series Charts:** Group by `seriesBy`, aggregate with `sum`/`avg`/`count`/`min`/`max`, render multi-line or grouped-bar charts with a responsive legend.
+- **Interactive Legends & Chart Type Toggle:** Opt-in `interactive: true` on ChartCard lets users hide/show series and switch line ↔ bar without extra model calls.
+- **Exploration Controls & Dataset Picker:** Opt-in `controls: true` adds browser-side selectors for chart type, X, Y, seriesBy, aggregate, and (with array `dataRef`) dataset switching.
+- **Client-side Table Tools:** Pass `pageSize` for pagination and `filterable: true` for cross-column filtering, working together with sorting.
 - **Token Budgets:** Each component declares its max allowed token cost.
 
 ## Layout & Pagination defaults

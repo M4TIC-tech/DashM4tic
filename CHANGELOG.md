@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.6.1
+
+### Fixed
+- `packages/core/src/base-dark.json` and `base-light.json` now match the Phase 0 M4TIC design tokens. Previously the base files still held the old colors (`#0f172a`, `#1e293b`, `#10b981`, Inter), so a call with `brandId: "default"` and `mode: "dark"` (the common case) emitted the old blue palette via `--brand-color-*` even though Phase 0's `--dk-*` tokens were defined. Phase 0 fixtures used a synthetic brand id that didn't load the base files, so they looked correct while Claude's output didn't.
+- Base dark palette: bg `#09090B`, surface `#111115`, border `#2A2A31`, text `#F7F7F9`, muted `#9A9AA6`, accent `#8B5CF6`, accentStrong `#7440DC`, accentSoft `#C6A8FF`, hover `#1E1E24`.
+- Base light palette: bg `#F7F7F9`, surface `#FFFFFF`, border `#DCDCE3`, text `#09090B`, muted `#686873`, accent `#8B5CF6`, accentStrong `#7440DC`, accentSoft `#C6A8FF`, hover `#EEEEF3`.
+- Font stacks updated to Xolonium (headings) and Exo 2 (body) with system fallbacks.
+
+### Internal
+- 124 tests passing (2 new default-brand regressions asserting `#09090B` for dark and `#F7F7F9` for light when `brandId: "default"`). No schema changes; `packages/core/src` TypeScript untouched.
+
 ## 0.6.0
 
 ### Changed

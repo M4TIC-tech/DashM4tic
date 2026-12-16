@@ -187,7 +187,7 @@ test("compiled MCP inspects files and saves nested dataset previews without retu
     assert.equal(response, `Success: Dashboard rendered and saved to ${expectedPath}`);
     const html = readFileSync(expectedPath, "utf-8");
     assert.match(html, /^<!doctype html>/u);
-    assert.match(html, /--brand-color-background:#0f172a;/u);
+    assert.match(html, /--brand-color-background:#09090B;/u);
     assert.match(html, /Imported Revenue/u);
     assert.equal((html.match(/<rect\b/gu) ?? []).length, 25);
     assert.match(html, /Page 1 of 3/u);

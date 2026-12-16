@@ -1,17 +1,19 @@
 {
   "id": "__base_light__",
   "colors": {
-    "surface": "#ffffff",
-    "background": "#f8fafc",
-    "text": "#0f172a",
-    "border": "#cbd5e1",
-    "accent": "#0a7c5a",
-    "muted": "#64748b",
-    "hover": "rgba(0,0,0,0.04)"
+    "surface": "#FFFFFF",
+    "background": "#F7F7F9",
+    "text": "#09090B",
+    "border": "#DCDCE3",
+    "accent": "#8B5CF6",
+    "accentStrong": "#7440DC",
+    "accentSoft": "#C6A8FF",
+    "muted": "#686873",
+    "hover": "#EEEEF3"
   },
   "fonts": {
-    "body": "Inter, system-ui, sans-serif",
-    "heading": "Inter, system-ui, sans-serif"
+    "body": "'Exo 2', system-ui, -apple-system, 'Segoe UI', sans-serif",
+    "heading": "'Xolonium', 'Exo 2', system-ui, -apple-system, 'Segoe UI', sans-serif"
   },
   "spacing": { "sm": "8px", "md": "16px", "lg": "24px" },
   "radius": { "sm": "4px", "md": "8px", "lg": "12px" },

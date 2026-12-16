@@ -171,11 +171,12 @@ test("zone-less timestamps are rendered as UTC independently of browser timezone
 
 // Phase 0 resets 3 affected hashes to 0.6.0: both documents and the Phase 3a form markup.
 // Unaffected static component hashes and every behavioral assertion are retained.
-test("controls absent/false preserve the 0.6.0 series, Phase 3a, and full-document baseline", () => {
+// Scrollbar fix refreshes only the two document hashes; component hashes remain unchanged.
+test("controls absent/false preserve component bytes and the document baseline with themed scrollbars", () => {
   const input = rows.slice(0, 4).map(({ date, country, revenue }) => ({ date, country, revenue }));
   for (const [interactive, componentHash, shellHash] of [
-    [false, "cbf208f93d0f0f8baa8e13cb0765d7ee44fafc0a76ce8d2c6d518fba70890ad3", "15c47f6d9a54190c23ca0396f4973f953acf464b236ddc0aa195bb42fbdf617b"],
-    [true, "dbe178fc1c79ae7c0fd1367d2dbca4cb294f4c13d7c12d9698c216f325926575", "ac092ed598eeb99e10029c5afe463b0edfbeed9ef88aaf3999e5f6c6c8e29d92"],
+    [false, "cbf208f93d0f0f8baa8e13cb0765d7ee44fafc0a76ce8d2c6d518fba70890ad3", "430b442bbaba59639fe680c2a51049944880dd3ae1a979c985227dfd644fa0b3"],
+    [true, "dbe178fc1c79ae7c0fd1367d2dbca4cb294f4c13d7c12d9698c216f325926575", "6ec965327967064359a42f91dcaf4666d9dbddc38b588710bf7fdff99e84f0f4"],
   ] as const) for (const controls of [undefined, false]) {
     const spec = ChartCardSpec.parse({ component: "ChartCard", props: { ...base, interactive, ...(controls === undefined ? {} : { controls }) } });
     assert.ok(isSeriesReference(spec.props));

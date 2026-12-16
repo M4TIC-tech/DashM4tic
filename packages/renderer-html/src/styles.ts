@@ -6,6 +6,37 @@ export const stylesheet = `
 
 html, body { margin: 0; padding: 0; min-height: 100%; }
 
+/* The mode-specific :root color-scheme is supplied by designTokens(). */
+:where(:root, body, .te-dashboard--fixed, .dk-chart-scroll, .dk-table-scroll,
+  .dk-metric, .dk-donut-content, .dk-leaderboard-list, .dk-progress) {
+  scrollbar-width: thin;
+  scrollbar-color: var(--brand-color-border, var(--dk-border, #DCDCE3)) transparent;
+}
+
+:where(:root, body, .te-dashboard--fixed, .dk-chart-scroll, .dk-table-scroll,
+  .dk-metric, .dk-donut-content, .dk-leaderboard-list, .dk-progress)::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+:where(:root, body, .te-dashboard--fixed, .dk-chart-scroll, .dk-table-scroll,
+  .dk-metric, .dk-donut-content, .dk-leaderboard-list, .dk-progress)::-webkit-scrollbar-track,
+:where(:root, body, .te-dashboard--fixed, .dk-chart-scroll, .dk-table-scroll,
+  .dk-metric, .dk-donut-content, .dk-leaderboard-list, .dk-progress)::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+:where(:root, body, .te-dashboard--fixed, .dk-chart-scroll, .dk-table-scroll,
+  .dk-metric, .dk-donut-content, .dk-leaderboard-list, .dk-progress)::-webkit-scrollbar-thumb {
+  background: var(--brand-color-border, var(--dk-border, #DCDCE3));
+  border-radius: 4px;
+}
+
+:where(:root, body, .te-dashboard--fixed, .dk-chart-scroll, .dk-table-scroll,
+  .dk-metric, .dk-donut-content, .dk-leaderboard-list, .dk-progress)::-webkit-scrollbar-thumb:hover {
+  background: var(--brand-color-muted, var(--dk-text-muted, #686873));
+}
+
 body {
   overflow-x: hidden;
   overflow-y: auto;
@@ -618,4 +649,18 @@ export const controlsStylesheet = `
 .dk-controls select { min-width: 0; max-width: 100%; padding: 6px 10px; border: 1px solid var(--dk-border); border-radius: var(--dk-radius-sm); background: var(--dk-surface); color: var(--dk-text); font-family: var(--dk-font-body); }
 .dk-controls select:focus-visible { outline: 2px solid var(--dk-accent); outline-offset: 2px; box-shadow: 0 0 0 4px var(--dk-focus-ring); }
 .dk-chart-too-many { margin: 0; padding: var(--dk-space-md); color: var(--dk-text-muted); font-family: var(--dk-font-body); font-size: 0.875rem; }
+`;
+
+// Added only for new variants, preserving released documents when modifiers are absent.
+export const cartesianStylesheet = `
+.dk-chart-area { fill: var(--dk-chart-series-color, var(--dk-accent)); fill-opacity: var(--dk-area-opacity, 0.18); stroke: none; }
+.dk-chart-scatter, .dk-chart-bubble { fill-opacity: 0.75; stroke: var(--dk-surface); stroke-width: 1; }
+.dk-cartesian .dk-chart-data-label { font-size: 10px; }
+`;
+
+export const sparklineStylesheet = `
+.dk-metric:has(.dk-sparkline) { max-height: none; }
+.dk-sparkline { display: block; width: 100%; height: 28px; flex: 0 0 28px; margin-top: auto; color: var(--dk-accent); overflow: visible; }
+.dk-sparkline-success { color: var(--dk-success-fg); }
+.dk-sparkline-danger { color: var(--dk-danger-fg); }
 `;

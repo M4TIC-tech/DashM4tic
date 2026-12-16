@@ -1,10 +1,12 @@
 import type { ChartCardSpec } from "@m4tic/core";
 import { escapeHtml, formatValue } from "./html.js";
-import { isSeriesReference, type ChartSeries } from "./chart-series.js";
+import { isSeriesReference, type ChartSeries, type SeriesChartProps } from "./chart-series.js";
 import { renderSeriesChart, seriesAxisLabel } from "./chart-series-svg.js";
 import { chartInteractionScript, interactiveLegend, seriesGroup } from "./chart-interactive.js";
 import { renderControlsChart } from "./chart-controls.js";
 import type { ControlDatasets } from "./chart-controls-svg.js";
+import { dkIsCartesian } from "./chart-cartesian-types.js";
+import { renderCartesianCard } from "./chart-cartesian.js";
 
 function coordinate(value: number): string {
   return escapeHtml(Number(value.toFixed(2)));
@@ -21,6 +23,7 @@ export function renderChartCard(
       if (!controlDatasets) throw new Error("Chart controls require resolved datasets; use renderShell.");
       return renderControlsChart(props, controlDatasets, instance);
     }
+    if (dkIsCartesian(props)) return renderCartesianCard(props, (resolved as Record<string, unknown>[]) ?? []);
     const series = resolved as ChartSeries[] | undefined;
     if (!series?.length || series.some((group) => !Array.isArray(group.points) || group.points.length < 1 || group.points.length > 50)) {
       throw new Error("ChartCard requires 1–50 points per resolved series.");
@@ -32,7 +35,7 @@ export function renderChartCard(
         data: series[0].points.map((point) => ({ label: seriesAxisLabel(point.x), value: point.y })),
       });
     }
-    return renderSeriesChart(props, series, instance);
+    return renderSeriesChart(props as SeriesChartProps & { type: "line" | "bar" }, series, instance);
   }
   const rows = resolved as Record<string, unknown>[] | undefined;
   let data: { label: string; value: number }[];

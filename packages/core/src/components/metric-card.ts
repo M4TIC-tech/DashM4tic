@@ -11,6 +11,8 @@ export const MetricCardSpec = z.object({
       value: z.number().optional(),
     }).optional(),
     comparison: z.string().optional(),
+    sparkline: z.array(z.number().finite()).min(2).max(64).optional(),
+    sparklineTone: z.enum(["accent", "success", "danger"]).optional(),
   }),
 });
 

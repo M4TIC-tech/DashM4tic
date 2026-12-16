@@ -1,4 +1,9 @@
 import { dkRenderChartSvg } from "./chart-controls-svg.js";
+import { dkIsCartesian } from "./chart-cartesian-types.js";
+import { dkResolveCartesian } from "./chart-cartesian-data.js";
+import { dkCartesianBands } from "./chart-cartesian-bands.js";
+import { dkCartesianScale } from "./chart-cartesian-scales.js";
+import { dkRenderCartesianSvg } from "./chart-cartesian-svg.js";
 
 const controller = String.raw`
 (() => {
@@ -99,6 +104,14 @@ const controller = String.raw`
 })();
 `;
 
-export function chartControlsClientScript(): string {
-  return `${dkRenderChartSvg.toString()}\n${controller}`;
+export function chartControlsClientScript(extended = false): string {
+  if (!extended) return `${dkRenderChartSvg.toString()}\n${controller}`;
+  const enhanced = controller.replace(
+    'options(selects.seriesBy, columns.map((column) => column.name), config.seriesBy ?? "", true);',
+    'if (selects.y2) options(selects.y2, columns.filter((column) => column.type === "number").map((column) => column.name), config.y2);\n        options(selects.seriesBy, columns.map((column) => column.name), config.seriesBy ?? "", true);',
+  ).replace('["type", "x", "y", "seriesBy", "aggregate"].forEach',
+    '["type", "x", "y", "seriesBy", "aggregate", "y2"].filter((name) => selects[name]).forEach');
+  return `var dkRenderLegacyChartSvg = ${dkRenderChartSvg.toString()};\n` +
+    [dkIsCartesian, dkResolveCartesian, dkCartesianBands, dkCartesianScale, dkRenderCartesianSvg].map((fn) => fn.toString()).join("\n") +
+    `\nfunction dkRenderChartSvg(config, datasets) { return dkIsCartesian(config) ? dkRenderCartesianSvg(config, datasets) : dkRenderLegacyChartSvg(config, datasets); }\n${enhanced}`;
 }

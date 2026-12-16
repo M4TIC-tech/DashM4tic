@@ -169,12 +169,13 @@ test("malicious series names are escaped in attributes/text and never interpolat
 });
 
 // Phase 0 resets this one document snapshot to 0.6.0 for tokens/CSS/grid-gap styling.
-test("the complete default document including styles/scripts matches the 0.6.0 baseline", () => {
+// Scrollbar fix refreshes this CSS-dependent document hash; behavioral assertions are retained.
+test("the complete default document matches the baseline with themed scrollbars", () => {
   for (const explicitFalse of [false, true]) {
     const specs = [{ component: "DashboardGrid", props: { children: [
       { span: 8, spec: { component: "ChartCard", props: { title: "Country Revenue", type: "line", dataRef: "sales", x: "date", y: "revenue", seriesBy: "country", format: "currency", ...(explicitFalse ? { interactive: false } : {}) } } },
       { span: 4, spec: { component: "DataTable", props: { dataRef: "sales", pageSize: 2, columns: [{ key: "country", label: "Country", type: "string" }, { key: "revenue", label: "Revenue", type: "currency" }], ...(explicitFalse ? { filterable: false } : {}) } } },
     ] } }];
-    assert.equal(hash(renderShell(specs, { id: "test" }, { sales: rows })), "0589bb1ae99725ffff53a337df1fbdf058e79179831ebf574ea5e55d756b01a8");
+    assert.equal(hash(renderShell(specs, { id: "test" }, { sales: rows })), "acc6851f16ed6ba4b9c0f1e89fe40436094866e58dc0fe5d06cfb9fd03115be5");
   }
 });

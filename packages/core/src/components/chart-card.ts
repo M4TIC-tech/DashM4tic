@@ -41,8 +41,22 @@ export const ChartCardSpec = z.object({
       labelKey: z.never().optional(),
       valueKey: z.never().optional(),
       controls: z.boolean().optional(),
+      type: z.enum(["line", "bar", "area", "combo", "scatter", "bubble"]).default("bar"),
+      stacked: z.boolean().optional().describe("Stack bar/area series. Interactive legends work; no line/bar type toggle."),
+      normalized: z.boolean().optional().describe("With stacked:true, normalize each X to 100%; requires non-negative values."),
+      orientation: z.enum(["vertical", "horizontal"]).optional().describe("Bar only. Defaults to vertical."),
+      y2: z.string().min(1).optional().describe("Combo only: numeric line measure, aggregated across all rows per X on the shared Y axis."),
+      sizeKey: z.string().min(1).optional().describe("Bubble only: non-negative numeric size column."),
     }).refine((props) => !Array.isArray(props.dataRef) || props.dataRef.length <= 1 || props.controls === true,
-      { message: "multiple dataRefs require controls: true", path: ["dataRef"] }),
+      { message: "multiple dataRefs require controls: true", path: ["dataRef"] })
+      .superRefine((props, ctx) => {
+        if (props.normalized && !props.stacked) ctx.addIssue({ code: "custom", message: "normalized requires stacked: true", path: ["normalized"] });
+        if (props.stacked && props.type !== "bar" && props.type !== "area") ctx.addIssue({ code: "custom", message: "stacked is supported only for bar/area", path: ["stacked"] });
+        if (props.orientation !== undefined && props.type !== "bar") ctx.addIssue({ code: "custom", message: "orientation is supported only for bar", path: ["orientation"] });
+        if (props.type === "combo" ? props.y2 === undefined : props.y2 !== undefined) ctx.addIssue({ code: "custom", message: props.type === "combo" ? "combo requires y2" : "y2 is supported only for combo", path: ["y2"] });
+        if (props.type === "bubble" ? props.sizeKey === undefined : props.sizeKey !== undefined) ctx.addIssue({ code: "custom", message: props.type === "bubble" ? "bubble requires sizeKey" : "sizeKey is supported only for bubble", path: ["sizeKey"] });
+        if (props.controls && (props.type === "scatter" || props.type === "bubble")) ctx.addIssue({ code: "custom", message: "controls are not supported for scatter/bubble in this release", path: ["controls"] });
+      }),
   ]),
 });
 
@@ -63,7 +77,7 @@ export const chartCardContract = {
     "font.heading",
   ],
   description:
-    "Render an SVG bar or line chart. Use dataRef with x/y, optional seriesBy, and aggregate (sum/avg/count/min/max) for numeric/time series; X is sorted ascending and defaults to sum per point. Or use simple labelKey/valueKey references or legacy inline data. One source only; cap at 50 aggregated points per series.",
+    "Render SVG line/bar/area/combo/scatter/bubble charts from dataRef with x/y. Optional seriesBy, aggregate, stacked/normalized, bar orientation, combo y2, or bubble sizeKey. Limits: 50 aggregated points per series; scatter 200 total, bubble 100 total (no aggregation). Controls support line/bar/area/combo and modifiers; scatter/bubble reject controls. Interactive legends work for all; only unmodified line/bar have a type toggle. Legacy inline/simple references remain line/bar.",
   example: {
     component: "ChartCard",
     props: {

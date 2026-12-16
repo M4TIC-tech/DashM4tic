@@ -20,10 +20,11 @@ import { renderDonutChart } from "./donut-chart.js";
 import { renderLeaderboard } from "./leaderboard.js";
 import { renderProgressBar } from "./progress-bar.js";
 import { managedSortingScript, sortingScript } from "./scripts.js";
-import { controlsStylesheet, interactiveStylesheet, stylesheet } from "./styles.js";
+import { cartesianStylesheet, sparklineStylesheet, controlsStylesheet, interactiveStylesheet, stylesheet } from "./styles.js";
 import { prepareControlDatasets } from "./chart-controls.js";
 import { chartControlsClientScript } from "./chart-controls-client.js";
 import { designTokens } from "./design-tokens.js";
+import { dkIsCartesian } from "./chart-cartesian-types.js";
 
 function cssKey(value: string): string {
   return escapeHtml(
@@ -90,6 +91,8 @@ export function renderShell(
   const styles = `:root{${variables}}${designTokens(brand.mode)}${stylesheet}`;
   let hasInteractiveChart = false;
   let hasFilterableTable = false;
+  let hasCartesian = false;
+  let hasSparkline = false;
   // Document-local indexes are stable across renders and unique across nested/flat components.
   let componentIndex = 0;
 
@@ -112,15 +115,19 @@ export function renderShell(
       content = renderDataTable({ ...props, pageSize: input.props.pageSize ?? Math.max(1, rows.length) }, rows, instance);
     } else if (component === "MetricCard") {
       const { props } = MetricCardSpec.parse(spec);
+      hasSparkline ||= props.sparkline !== undefined;
       content = renderMetricCard(props);
     } else if (component === "ChartCard") {
-      const { props } = ChartCardSpec.parse(spec);
+      let { props } = ChartCardSpec.parse(spec);
+      const input = spec as { props: { showLabels?: boolean } };
+      if (isSeriesReference(props) && props.stacked && input.props.showLabels === undefined) props = { ...props, showLabels: false };
+      hasCartesian ||= isSeriesReference(props) && dkIsCartesian(props);
       const controlled = isSeriesReference(props) && props.controls === true;
       hasInteractiveChart ||= props.interactive === true || controlled;
       const ref = Array.isArray(props.dataRef) ? props.dataRef[0] : props.dataRef;
       const rows = ref === undefined ? undefined : resolveDataRef(ref, fixtures);
       content = controlled ? renderChartCard(props, undefined, controlData!.datasets, instance)
-        : renderChartCard(props, isSeriesReference(props) ? resolveChartSeries(rows!, props) : rows, undefined, instance);
+        : renderChartCard(props, isSeriesReference(props) && !dkIsCartesian(props) ? resolveChartSeries(rows!, props) : rows, undefined, instance);
     } else if (component === "DonutChart") {
       const { props } = DonutChartSpec.parse(spec);
       content = renderDonutChart(props);
@@ -162,7 +169,7 @@ export function renderShell(
     .join("");
 
   return (
-    `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Dashboard Kit Preview</title><style>${styles}${hasInteractiveChart || hasFilterableTable ? interactiveStylesheet : ""}${controlData ? controlsStylesheet : ""}</style>${controlData ? `<script type="application/json" id="dk-datasets">${controlData.json}</script>` : ""}</head>` +
-    `<body><main class="dk-grid dk-shell">${components}</main><script>${hasFilterableTable ? managedSortingScript : sortingScript}</script>${controlData ? `<script>${chartControlsClientScript()}</script>` : ""}</body></html>`
+    `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Dashboard Kit Preview</title><style>${styles}${hasInteractiveChart || hasFilterableTable ? interactiveStylesheet : ""}${controlData ? controlsStylesheet : ""}${hasCartesian ? cartesianStylesheet : ""}${hasSparkline ? sparklineStylesheet : ""}</style>${controlData ? `<script type="application/json" id="dk-datasets">${controlData.json}</script>` : ""}</head>` +
+    `<body><main class="dk-grid dk-shell">${components}</main><script>${hasFilterableTable ? managedSortingScript : sortingScript}</script>${controlData ? `<script>${chartControlsClientScript(controlData.extended)}</script>` : ""}</body></html>`
   );
 }

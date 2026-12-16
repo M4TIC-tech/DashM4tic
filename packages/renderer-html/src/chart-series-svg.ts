@@ -11,7 +11,7 @@ export function seriesAxisLabel(value: string | number): string {
 }
 
 /** Only paths use a normalized nested viewBox; outer labels and markers retain fixed font/radius sizes. */
-export function renderSeriesChart(props: SeriesChartProps, series: ChartSeries[], instance = 0): string {
+export function renderSeriesChart(props: SeriesChartProps & { type: "line" | "bar" }, series: ChartSeries[], instance = 0): string {
   const order = (x: string | number): number => typeof x === "number" ? x : Date.parse(x);
   const allPoints = series.flatMap((group) => group.points);
   if (allPoints.some((point) => !Number.isFinite(order(point.x)) || !Number.isFinite(point.y))) {

@@ -1,5 +1,6 @@
 import type { MetricCardSpec } from "@m4tic/core";
 import { escapeHtml, formatValue } from "./html.js";
+import { renderSparkline } from "./sparkline.js";
 
 export function renderMetricCard(props: MetricCardSpec["props"]): string {
   const value =
@@ -38,6 +39,7 @@ export function renderMetricCard(props: MetricCardSpec["props"]): string {
     `<div class="dk-metric-value">${value}</div>` +
     trend +
     comparison +
+    (props.sparkline === undefined ? "" : renderSparkline(props.sparkline, props.sparklineTone)) +
     `</div>`
   );
 }

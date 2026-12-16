@@ -2,7 +2,9 @@ import { inferDatasetColumns } from "@m4tic/core";
 import type { SeriesChartProps } from "./chart-series.js";
 import { escapeHtml } from "./html.js";
 import { interactiveLegend } from "./chart-interactive.js";
-import { dkRenderChartSvg, type ChartControlConfig, type ControlColumn, type ControlDatasets } from "./chart-controls-svg.js";
+import type { ControlColumn, ControlDatasets } from "./chart-controls-svg.js";
+import { dkIsCartesian, type CartesianConfig } from "./chart-cartesian-types.js";
+import { applyCartesianModifiers, controlChartTypes, renderResolvedControlSvg } from "./chart-cartesian.js";
 
 export function safeControlJson(value: unknown): string {
   return JSON.stringify(value).replace(/[<>&\u2028\u2029]/gu, (character) =>
@@ -12,6 +14,7 @@ export function safeControlJson(value: unknown): string {
 /** One deduplicated, byte-budgeted bundle per document, before rendering or writing any HTML. */
 export function prepareControlDatasets(specs: unknown[], fixtures: Record<string, unknown[]>) {
   const refs = new Set<string>();
+  let extended = false;
   function visit(spec: unknown): void {
     if (typeof spec !== "object" || spec === null || !("props" in spec) ||
         typeof spec.props !== "object" || spec.props === null) return;
@@ -19,6 +22,12 @@ export function prepareControlDatasets(specs: unknown[], fixtures: Record<string
     if ("component" in spec && spec.component === "ChartCard" && "controls" in props && props.controls === true &&
         "x" in props && typeof props.x === "string" && "y" in props && typeof props.y === "string" && "dataRef" in props) {
       for (const ref of Array.isArray(props.dataRef) ? props.dataRef : [props.dataRef]) if (typeof ref === "string") refs.add(ref);
+      extended ||= dkIsCartesian({
+        type: "type" in props && typeof props.type === "string" ? props.type : undefined,
+        stacked: "stacked" in props && props.stacked === true,
+        normalized: "normalized" in props && props.normalized === true,
+        orientation: "orientation" in props && typeof props.orientation === "string" ? props.orientation : undefined,
+      });
     }
     if ("component" in spec && spec.component === "DashboardGrid" && "children" in props && Array.isArray(props.children)) {
       for (const child of props.children) visit(child.spec);
@@ -43,16 +52,17 @@ export function prepareControlDatasets(specs: unknown[], fixtures: Record<string
     throw new Error(`dataset too large for interactive controls (${Number((bytes / 1024 / 1024).toFixed(6))} MiB > 2 MiB); reduce rows or use non-interactive charts`);
   }
   // Dates and other JSON values are identical on the server and in the browser.
-  return { json, datasets: JSON.parse(json).datasets as ControlDatasets };
+  return { json, datasets: JSON.parse(json).datasets as ControlDatasets, extended };
 }
 
 export function renderControlsChart(props: SeriesChartProps, datasets: ControlDatasets, instance = 0): string {
   const refs = [...new Set(Array.isArray(props.dataRef) ? props.dataRef : [props.dataRef])];
-  const config: ChartControlConfig = {
+  const config: CartesianConfig = {
     dataRef: refs[0], type: props.type, x: props.x, y: props.y, seriesBy: props.seriesBy,
     aggregate: props.aggregate, format: props.format, title: props.title, height: props.height, showLabels: props.showLabels,
   };
-  const svg = dkRenderChartSvg(config, datasets);
+  applyCartesianModifiers(config, props);
+  const svg = renderResolvedControlSvg(config, datasets);
   const columns = datasets[config.dataRef].columns;
   const names = [...svg.matchAll(/<g class="dk-chart-series-\d+" data-dk-series="([^"]*)"/gu)]
     .map((match) => match[1].replace(/&(amp|quot|lt|gt);/gu, (_, entity: string) =>
@@ -64,9 +74,10 @@ export function renderControlsChart(props: SeriesChartProps, datasets: ControlDa
     ).join("")}</select></label>`;
   }
   const panel = `<div class="dk-controls" data-dk-controls>${refs.length > 1 ? select("dataset", "Dataset", refs, refs[0]) : ""}` +
-    select("type", "Chart type", ["line", "bar"], config.type) +
+    select("type", "Chart type", controlChartTypes(config), config.type) +
     select("x", "X", columns.map((column) => column.name), config.x) +
     select("y", "Y", columns.filter((column) => column.type === "number").map((column) => column.name), config.y) +
+    (config.y2 === undefined ? "" : select("y2", "Line Y", columns.filter((column) => column.type === "number").map((column) => column.name), config.y2)) +
     select("seriesBy", "Series", columns.map((column) => column.name), config.seriesBy ?? "", true) +
     select("aggregate", "Aggregate", ["sum", "avg", "count", "min", "max"], config.aggregate ?? "sum") + `</div>`;
   const title = props.title === undefined ? "" : `<div class="dk-chart-title">${escapeHtml(props.title)}</div>`;

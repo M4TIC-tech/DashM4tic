@@ -6,6 +6,7 @@ import { DashboardGridSpec, loadBrand } from "../packages/core/src/index.js";
 import { renderShell } from "../packages/renderer-html/src/index.js";
 import { loadBrandById } from "../packages/mcp-server/src/resources.js";
 import { inspectDataset, resolveDataset } from "../packages/mcp-server/src/datasets.js";
+import { writePhase1Fixtures } from "./phase1.js";
 
 const repoRoot = fileURLToPath(new URL("../", import.meta.url));
 const lightBrand = loadBrand(join(repoRoot, "examples", "brand-configs", "acme.json"));
@@ -316,4 +317,5 @@ const fromSpecPath = join(outputDir, "dashboard-four-rows-no-height-dark-from-sp
 writeFileSync(fromSpecPath, renderShell(darkRequest.specs, fromSpecBrand, fixtures), "utf-8");
 outputPaths.push(fromSpecPath);
 
+outputPaths.push(...writePhase1Fixtures(repoRoot));
 console.log(outputPaths.map((path) => `Preview written to ${path}`).join("\n"));

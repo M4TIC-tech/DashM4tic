@@ -177,6 +177,67 @@ executable script using its hash or a nonce added by the embedding pipeline. No
 generated styles as well. With controls absent or false, output is unchanged from
 earlier releases and Phase 3a interactivity is preserved.
 
+## Chart types
+
+New variants use the series-reference shape (`dataRef`, `x`, `y`, optional
+`seriesBy` and `aggregate`). Existing inline/simple-reference charts remain
+line/bar. The series-reference `type` defaults to `bar`.
+
+| Type | Modifiers / bindings | Point limit | Controls |
+| --- | --- | --- | --- |
+| `line` | Existing numeric/date series | 50 per series after aggregation | Existing line/bar selector |
+| `bar` | `stacked`, `normalized`, `orientation: "horizontal"` | 50 per series after aggregation | Yes; stacked: bar/area, horizontal: bar only |
+| `area` | `stacked`, `normalized` | 50 per series after aggregation | Yes; area/line/bar, or bar/area when stacked |
+| `combo` | Required numeric `y2` line measure | 50 per bar series and overlay line | Yes; type locked to combo, with a Line Y selector |
+| `scatter` | Numeric `x` and `y`, optional `seriesBy`; no aggregation | 200 rows total | No; `controls: true` is rejected |
+| `bubble` | Scatter plus required non-negative numeric `sizeKey` | 100 rows total | No; `controls: true` is rejected |
+
+`normalized: true` requires `stacked: true` and non-negative values. It normalizes
+per X to 100%, including percent axis ticks; a zero-total column stays zero.
+Stacked charts can otherwise show negative values with separate positive/negative
+baselines. Segment labels are off by default in MCP previews; use `showLabels: true`
+to opt in. `orientation` is valid only for bar; `y2` only for combo; `sizeKey` only
+for bubble. Invalid combinations and missing/non-numeric columns return concise
+errors. No series is silently truncated. Categorical X is supported by new variants;
+numeric/date X retains sorted order. Numeric scatter/bubble rows are never aggregated.
+
+Combo uses the selected aggregation for `y2` across all rows at each X, yielding
+one overlay line after the bar series in the legend and palette. Bars and line
+share one Y axis. Bubble radii range from 2 to 12 using square-root interpolation
+between minimum and maximum size; equal sizes use radius 7.
+
+`interactive: true` enables legend toggles on the new variants. Their type is
+fixed, so no selector can create an invalid shape. Existing unmodified interactive
+line/bar charts retain their current type switch. New area controls can explore
+line/bar/area; existing line/bar control markup remains unchanged. Combo controls
+can change either numeric Y measure. Dataset changes retain compatible fields and
+reset unavailable fields, including `y2`. The shared pure SVG engine renders the
+initial chart on the server and re-renders in the browser with matching geometry.
+The existing 2 MiB embedded-dataset guard, escaping, offline behavior, and CSP
+requirements still apply.
+
+Minimal examples (replace `sales` with an inspected dataset name or file path):
+
+```json
+[
+  { "component": "ChartCard", "props": { "type": "area", "dataRef": "sales", "x": "date", "y": "revenue", "seriesBy": "country" } },
+  { "component": "ChartCard", "props": { "type": "bar", "stacked": true, "dataRef": "sales", "x": "date", "y": "revenue", "seriesBy": "country" } },
+  { "component": "ChartCard", "props": { "type": "bar", "orientation": "horizontal", "dataRef": "sales", "x": "country", "y": "revenue" } },
+  { "component": "ChartCard", "props": { "type": "combo", "dataRef": "sales", "x": "date", "y": "revenue", "y2": "profit" } },
+  { "component": "ChartCard", "props": { "type": "scatter", "dataRef": "sales", "x": "spend", "y": "revenue", "seriesBy": "country" } },
+  { "component": "ChartCard", "props": { "type": "bubble", "dataRef": "sales", "x": "spend", "y": "revenue", "sizeKey": "customers" } }
+]
+```
+
+MetricCard also accepts `sparkline` (2–64 finite numbers) and optional
+`sparklineTone: "accent" | "success" | "danger"` (accent by default). It renders
+a small, decorative SVG with no axes. Omitting the sparkline preserves existing
+card HTML and layout:
+
+```json
+{ "component": "MetricCard", "props": { "label": "Revenue", "value": 338000, "format": "currency", "sparkline": [248000, 264000, 281000, 275000, 312000, 338000], "sparklineTone": "success" } }
+```
+
 ## Quick Start (Claude Desktop)
 
 Add the following to your `%APPDATA%\Claude\claude_desktop_config.json` (Windows) or `~/Library/Application Support/Claude/claude_desktop_config.json` (macOS).

@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.7.0
+
+### Added
+- New ChartCard types (series-reference alternative): `area`, `combo` (bar + line overlay via `y2`), `scatter`, `bubble` (with `sizeKey`). Existing `line` and `bar` unchanged when new modifiers are absent.
+- Stacking modifiers: `stacked: true` for bar and area; `normalized: true` (with stacked) renders 100% stacked bar/area with percentage axis.
+- `orientation: "horizontal"` for bar charts (single, grouped, stacked, normalized).
+- Point limits per type: 50 per series for line/bar/area; 200 for scatter; 100 for bubble — explicit errors on exceed, no silent truncation.
+- `MetricCard` opt-in `sparkline: number[]` (2–64 values) with optional `sparklineTone` ("accent" | "success" | "danger"); renders an inline mini line SVG with no axes.
+- New chart types use the Phase 0 8-series palette; area fills are translucent derivations of the series color.
+- Legend toggles (`interactive: true`) work for all series-capable new types; controls (`controls: true`) work for line, bar, area, stacked, normalized, horizontal, and combo, with a type selector limited to valid types for the current spec shape. Scatter and bubble reject `controls: true` with a concise validation error.
+- Theme-aware native scrollbar styling: Firefox `scrollbar-color` and Chrome/Edge `::-webkit-scrollbar` styles on chart/table scroll wrappers using `--brand-color-border` / `--brand-color-muted` tokens, plus per-mode `color-scheme` so scrollbars match light and dark surfaces.
+- Fixtures (20) all rendered through `brandId: "default"` in light and dark, plus a dark kitchen-sink and controls-area fixture.
+
+### Changed
+- Schema refinements validate invalid combinations at spec-parse time: `normalized` requires `stacked`; `orientation` only with bar; `y2` required for combo and rejected otherwise; `sizeKey` required for bubble and rejected otherwise; scatter/bubble require numeric x and y.
+
+### Internal
+- Shared pure SVG engine refactored into series-resolution, scales/ticks, layout, per-type geometry, serializer modules; VM server/browser parity tests extended to new controls-capable types.
+- 153 tests passing (26 new chart-type tests + scrollbar + autofill). Nine CSS-dependent document hash snapshots refreshed (behavioral assertions intact); no legacy non-CSS hashes changed. No new dependencies. No schema fields removed or renamed.
+
 ## 0.6.1
 
 ### Fixed

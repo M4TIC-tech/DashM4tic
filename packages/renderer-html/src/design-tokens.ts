@@ -23,6 +23,10 @@ const brandRoles: Record<string, string> = {
   text: "text", "text-muted": "muted", "danger-fg": "danger",
 };
 
+/** Large semantic fills are mode-independent; emitted with polar styles when needed. */
+export const semanticFillTokens = ":root{--dk-fill-success:#CCFF33;--dk-fill-warning:#FF9900;" +
+  "--dk-fill-danger:#FF3333;--dk-fill-accent:var(--dk-accent, #8B5CF6);--dk-fill-neutral:#9A9AA6;}";
+
 /** Defaults are renderer-owned; every matching brand role retains precedence. */
 export function designTokens(mode: BaseMode = "light"): string {
   // Emit only known CSS literals, even if a JavaScript caller bypasses TypeScript.

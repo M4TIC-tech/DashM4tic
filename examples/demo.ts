@@ -7,6 +7,7 @@ import { renderShell } from "../packages/renderer-html/src/index.js";
 import { loadBrandById } from "../packages/mcp-server/src/resources.js";
 import { inspectDataset, resolveDataset } from "../packages/mcp-server/src/datasets.js";
 import { writePhase1Fixtures } from "./phase1.js";
+import { writePhase2Fixtures } from "./phase2.js";
 
 const repoRoot = fileURLToPath(new URL("../", import.meta.url));
 const lightBrand = loadBrand(join(repoRoot, "examples", "brand-configs", "acme.json"));
@@ -318,4 +319,5 @@ writeFileSync(fromSpecPath, renderShell(darkRequest.specs, fromSpecBrand, fixtur
 outputPaths.push(fromSpecPath);
 
 outputPaths.push(...writePhase1Fixtures(repoRoot));
+outputPaths.push(...writePhase2Fixtures(repoRoot));
 console.log(outputPaths.map((path) => `Preview written to ${path}`).join("\n"));

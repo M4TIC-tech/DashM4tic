@@ -9,38 +9,15 @@
  */
 import type { DonutChartSpec } from "@m4tic/core";
 import { escapeHtml, formatValue } from "./html.js";
+import { arcPath, fullRingPath } from "./polar-geometry.js";
 
 const center = 50;
 const outerRadius = 44;
-const innerRadius = outerRadius * 0.6;
 const turn = Math.PI * 2;
 const firstAngle = -Math.PI / 2;
 
-function polarToCartesian(cx: number, cy: number, radius: number, angle: number): string {
-  return [cx + radius * Math.cos(angle), cy + radius * Math.sin(angle)]
-    .map((value) => Number(value.toFixed(6))).join(" ");
-}
-
-function ringPath(): string {
-  return [outerRadius, innerRadius].map((radius, index) => {
-    const top = polarToCartesian(center, center, radius, firstAngle);
-    const bottom = polarToCartesian(center, center, radius, firstAngle + Math.PI);
-    const sweep = index === 0 ? 1 : 0;
-    return `M ${top} A ${radius} ${radius} 0 0 ${sweep} ${bottom} A ${radius} ${radius} 0 0 ${sweep} ${top} Z`;
-  }).join(" ");
-}
-
-function wedgePath(start: number, end: number): string {
-  if (end - start >= turn) return ringPath();
-  const largeArc = end - start > Math.PI ? 1 : 0;
-  const outerStart = polarToCartesian(center, center, outerRadius, start);
-  const outerEnd = polarToCartesian(center, center, outerRadius, end);
-  const innerEnd = polarToCartesian(center, center, innerRadius, end);
-  const innerStart = polarToCartesian(center, center, innerRadius, start);
-  return `M ${outerStart} A ${outerRadius} ${outerRadius} 0 ${largeArc} 1 ${outerEnd} L ${innerEnd} A ${innerRadius} ${innerRadius} 0 ${largeArc} 0 ${innerStart} Z`;
-}
-
 export function renderDonutChart(props: DonutChartSpec["props"]): string {
+  const innerRadius = outerRadius * (props.variant === "pie" ? 0 : props.innerRadiusRatio ?? 0.6);
   const format = (value: number): string => props.format === "percent"
     ? escapeHtml(`${value.toLocaleString("en-US", { maximumFractionDigits: 2 })}%`)
     : formatValue(value, props.format);
@@ -58,12 +35,12 @@ export function renderDonutChart(props: DonutChartSpec["props"]): string {
   const total = slices.reduce((sum, point) => sum + point.weight, 0);
   let angle = firstAngle;
   const segments = slices.length === 0
-    ? `<path class="dk-donut-track" d="${escapeHtml(ringPath())}" fill="var(--brand-color-border,#ddd)" fill-rule="evenodd"><title>No positive data</title></path>`
+    ? `<path class="dk-donut-track" d="${escapeHtml(fullRingPath(center, center, outerRadius, innerRadius))}" fill="var(--brand-color-border,#ddd)" fill-rule="evenodd"><title>No positive data</title></path>`
     : slices.map((point, index) => {
         const end = index === slices.length - 1
           ? firstAngle + turn
           : angle + point.weight / total * turn;
-        const path = wedgePath(angle, end);
+        const path = arcPath(center, center, outerRadius, angle, end, innerRadius);
         angle = end;
         return `<path class="dk-donut-segment dk-donut-color-${escapeHtml(point.index % 6)}" d="${escapeHtml(path)}" fill="var(--dk-donut-color, var(--brand-color-accent,#0a7))" fill-rule="evenodd"><title>${escapeHtml(point.label)}: ${format(point.value)}</title></path>`;
       }).join("");

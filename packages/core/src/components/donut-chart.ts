@@ -7,6 +7,9 @@ export const DonutChartSpec = z.object({
     data: z.array(z.object({ label: z.string(), value: z.number().positive() })).min(2).max(6),
     format: z.enum(["currency", "percent", "number"]).default("number"),
     showLegend: z.boolean().default(true),
+    variant: z.enum(["donut", "pie"]).optional(),
+    innerRadiusRatio: z.number().min(0).max(0.9).optional()
+      .describe("Donut hole ratio, default 0.6. Ignored for pie, which always has no hole."),
   }),
 });
 
@@ -21,7 +24,7 @@ export const donutChartContract = {
     "space.*", "font.body", "font.heading",
   ],
   description:
-    "Render a donut chart from 2-6 positive values. Best for categorical proportions. The server renders the SVG and legend; the agent never writes SVG.",
+    "Render a donut or pie chart from 2-6 positive values. Default variant donut uses innerRadiusRatio 0.6; pie always uses zero and ignores the ratio. No center text. The server renders the SVG and legend; the agent never writes SVG.",
   example: {
     component: "DonutChart",
     props: {

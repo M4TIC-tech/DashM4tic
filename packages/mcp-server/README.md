@@ -28,6 +28,10 @@ We benchmarked Claude Sonnet 5.5 (High effort) generating a variety of UI layout
 - **`DataTable`** — Sortable, paginated table with sticky headers and empty state.
 - **`MetricCard`** — KPI card with trend indicators (up/down/flat).
 - **`ChartCard`** — Inline SVG bar/line charts with deterministic sorting and axis scaling.
+- **`DonutChart`** — SVG donut/pie variants with a legend and configurable `innerRadiusRatio`.
+- **`MultiRingDonut`** — Concentric rings with shared-label colors, shared/per-ring legends, and optional center text.
+- **`GaugeChart`** — Semi/full-circle gauge with optional semantic thresholds and ticks.
+- **`RadialProgress`** — Single-tone progress ring with a center value and label.
 - **`DashboardGrid`** — 12-column responsive layout container. Place components side-by-side by assigning a span (1-12) to each child. Collapses to a single column on mobile.
 
 ## How it works
@@ -141,6 +145,61 @@ executable script using its hash or a nonce added by the embedding pipeline. No
 `eval`/`unsafe-eval`, external library, or network request is needed. Allow the
 generated styles as well. With controls absent or false, 0.4.0 HTML and Phase 3a
 interactivity remain unchanged.
+
+## Polar & radial charts
+
+All polar charts render deterministic SVG on the server. They add no client-side
+JavaScript, libraries, font downloads, or assets. Brand/theme tokens provide the
+surfaces, text, semantic tones, and eight-color palette.
+
+- **DonutChart** keeps its existing 2–6 positive-value limit, legend, and default
+  geometry. Optional `variant: "pie"` removes the hole; `innerRadiusRatio` is
+  ignored for pie. Donut defaults to ratio `0.6`; valid ratios are `0`–`0.9`.
+  Neither variant adds center text. Full rings/disks use SVG arc paths.
+- **MultiRingDonut** accepts **1–4 rings**, outermost first, each containing
+  **2–6 positive segments**. Shared legend mode lists unique segment labels with
+  each ring's value; `legendMode: "perRing"` groups legends by ring label. Matching
+  labels have the same color, assigned in first-seen order; colors cycle after
+  eight unique labels. Missing ring labels display Ring 1, Ring 2, etc. Center text
+  is optional. The radial gap is 2% of the outer radius. No callouts are emitted.
+- **GaugeChart** requires **min <= value <= max** and **max > min**; min defaults
+  to 0. Out-of-range values are errors. `variant: "arc"` is a 180-degree gauge;
+  `"circle"` is 360 degrees. Ticks and center value/label default on. Optional
+  threshold segments must be non-overlapping ranges inside [min,max]. Their
+  arcs show thresholds at full opacity, matching the legend swatches exactly.
+  A text-colored (`--dk-text`) outward pointer marks the value without overlays
+  or dimming. Gauges without segments retain the neutral track and accent fill.
+  A range legend includes labels and numbers so color is not the only signal.
+- **RadialProgress** requires **0 <= value <= max**, with positive max defaulting
+  to 100. It shows one tone on a neutral track, without ticks or thresholds.
+  Unit defaults to `%`; the center displays the raw value plus unit, while max
+  controls arc proportion. `tone` is accent, success, warning, or danger.
+
+Large gauge and radial fills use mode-independent `--dk-fill-*` tokens: success
+`#CCFF33`, warning `#FF9900`, danger `#FF3333`, neutral `#9A9AA6`, and accent
+`var(--dk-accent, #8B5CF6)`. Gauge arcs and legend swatches share these tokens.
+Existing semantic foreground/background tokens continue to style text and badges;
+the categorical chart/donut palette stays unchanged.
+
+Gauge `format` supports number/currency/percent like the existing components;
+units are suffixes, and `format: "percent", unit: "%"` emits one percent sign.
+New components default to size 400 (matching the donut's maximum/default display
+size); size accepts positive integers up to 600 and remains responsive to its
+container. Radial thickness is in the 100-unit SVG viewBox: default 4.4, with
+0 < thickness < 44. All SVGs include an accessible title, and legends expose
+text labels and values. Schema limits remain strict; defensive empty/zero/single-
+slice renderer cases are unit-tested directly, not added to MCP inputs.
+
+Minimal examples:
+
+```json
+[
+  { "component": "DonutChart", "props": { "variant": "pie", "data": [{ "label": "Direct", "value": 60 }, { "label": "Partner", "value": 40 }] } },
+  { "component": "MultiRingDonut", "props": { "rings": [{ "label": "Current", "segments": [{ "label": "Direct", "value": 60 }, { "label": "Partner", "value": 40 }] }, { "label": "Previous", "segments": [{ "label": "Direct", "value": 45 }, { "label": "Partner", "value": 55 }] }], "centerLabel": "Revenue", "centerValue": "$1.2M" } },
+  { "component": "GaugeChart", "props": { "value": 83, "max": 100, "unit": "%", "label": "Capacity", "segments": [{ "from": 0, "to": 60, "tone": "success" }, { "from": 60, "to": 85, "tone": "warning" }, { "from": 85, "to": 100, "tone": "danger" }] } },
+  { "component": "RadialProgress", "props": { "value": 75, "label": "Quarterly target", "tone": "accent" } }
+]
+```
 
 ## Chart types
 

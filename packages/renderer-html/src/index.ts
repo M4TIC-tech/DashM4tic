@@ -11,3 +11,6 @@ export { renderShell } from "./shell.js";
 export { resolveDataRef } from "./data-ref.js";
 export { icons } from "./icons.js";
 export type { IconName } from "./icons.js";
+export { renderMultiRingDonut } from "./multi-ring-donut.js";
+export { renderGaugeChart } from "./gauge-chart.js";
+export { renderRadialProgress } from "./radial-progress.js";

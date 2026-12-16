@@ -664,3 +664,30 @@ export const sparklineStylesheet = `
 .dk-sparkline-success { color: var(--dk-success-fg); }
 .dk-sparkline-danger { color: var(--dk-danger-fg); }
 `;
+
+// Emitted only for new polar components; existing document styles stay byte-identical.
+export const polarStylesheet = `
+.dk-multi-ring, .dk-gauge, .dk-radial-progress { padding: var(--dk-space-md); gap: var(--dk-space-sm); }
+.dk-polar-plot { width: 100%; max-width: var(--dk-polar-size, 400px); align-self: center; margin: 0 auto; }
+.dk-polar-plot > svg { display: block; width: 100%; height: auto; }
+.dk-polar-track { fill: var(--dk-border); }
+.dk-polar-segment { fill: var(--dk-chart-series-color, var(--dk-accent)); }
+.dk-multi-ring .dk-donut-swatch { background: var(--dk-chart-series-color, var(--dk-accent)); }
+.dk-polar-tone-accent { --dk-polar-tone: var(--dk-fill-accent); }
+.dk-polar-tone-success { --dk-polar-tone: var(--dk-fill-success); }
+.dk-polar-tone-warning { --dk-polar-tone: var(--dk-fill-warning); }
+.dk-polar-tone-danger { --dk-polar-tone: var(--dk-fill-danger); }
+.dk-polar-tone-neutral { --dk-polar-tone: var(--dk-fill-neutral); }
+.dk-polar-fill { fill: var(--dk-polar-tone, var(--dk-fill-accent)); }
+.dk-gauge-marker { fill: var(--dk-text); }
+.dk-polar-legend .dk-donut-swatch { background: var(--dk-polar-tone, var(--dk-fill-accent)); }
+.dk-polar-legend-copy { display: flex; flex-direction: column; flex: 1 1 auto; min-width: 0; }
+.dk-polar-ring-hints { color: var(--dk-text-muted); font-family: var(--dk-font-body); font-size: 0.75rem; overflow-wrap: anywhere; }
+.dk-polar-ring-legend > .dk-chart-title { margin: var(--dk-space-md) 0 0; }
+.dk-radial-label { fill: var(--dk-text-muted); font-family: var(--dk-font-body); font-size: 4px; }
+.dk-radial-value { fill: var(--dk-text); font-family: var(--dk-font-heading); font-size: 8px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.dk-gauge .dk-radial-label { font-size: 10px; }
+.dk-gauge .dk-radial-value { font-size: 22px; }
+.dk-polar-tick { stroke: var(--dk-text-muted); stroke-width: 1; }
+.dk-polar-tick-label { fill: var(--dk-text-muted); font-family: var(--dk-font-body); font-size: 7px; }
+`;

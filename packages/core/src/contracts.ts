@@ -6,6 +6,9 @@ import { dashboardGridContract } from "./components/dashboard-grid.js";
 import { donutChartContract } from "./components/donut-chart.js";
 import { leaderboardContract } from "./components/leaderboard.js";
 import { progressBarContract } from "./components/progress-bar.js";
+import { multiRingDonutContract } from "./components/multi-ring-donut.js";
+import { gaugeChartContract } from "./components/gauge-chart.js";
+import { radialProgressContract } from "./components/radial-progress.js";
 
 export type ComponentContract = {
   name: string;
@@ -23,4 +26,7 @@ export const contracts = [
   donutChartContract,
   leaderboardContract,
   progressBarContract,
+  multiRingDonutContract,
+  gaugeChartContract,
+  radialProgressContract,
 ] satisfies ComponentContract[];

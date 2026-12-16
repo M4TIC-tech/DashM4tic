@@ -4,7 +4,7 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/M4TIC-tech/token-efficient-mcp.git"
+    "url": "git+https://github.com/M4TIC-tech/DashM4tic.git"
   },
   "type": "module",
   "main": "./dist/index.js",

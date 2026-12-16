@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.8.0
+
+### Added
+- `DonutChart` variant prop: `variant: "donut"` (default) or `"pie"` (inner radius 0). New optional `innerRadiusRatio` (0–0.9, default 0.6) controls the donut hole; ignored for `pie`. Existing donut behavior unchanged.
+- New component `MultiRingDonut`: 1–4 concentric rings of 2–6 positive segments each, optional center label/value, `legendMode` "shared" | "perRing", `format`. Repeated segment labels across rings share colors (cycle after 8 unique labels).
+- New component `GaugeChart`: arc (`180°`, default) or circle (`360°`) gauge for a numeric `value` within `[min, max]` (default `min=0`); optional `segments` for colored threshold ranges, `showTicks`, `showValue`, `unit`, `format`. Out-of-range values rejected at spec parse.
+- New component `RadialProgress`: thick full-circle ring progress with `value`/`max`, optional `thickness`, `tone` ("accent" | "success" | "warning" | "danger"), center label/value. Out-of-range values rejected.
+- Shared polar geometry module reused by DonutChart, MultiRingDonut, GaugeChart, RadialProgress.
+- New semantic fill tokens (`--dk-fill-success` `#CCFF33`, `--dk-fill-warning` `#FF9900`, `--dk-fill-danger` `#FF3333`, `--dk-fill-neutral` `#9A9AA6`, `--dk-fill-accent` = brand accent) for large filled shapes (gauge segments, radial progress tones). Identical in light and dark; distinct from semantic foreground/background tokens used for text and badges. Legend swatches and segment fills reference the same tokens and resolve to identical colors.
+- 13 new fixtures rendered via `brandId: "default"` in light and dark, plus a combined dark `phase2-polar-kitchen-sink-dark` preview.
+
+### Internal
+- 193 tests passing (33 new across polar components, fill tokens, geometry). Existing tests and default donut HTML unchanged; no snapshots reset. No new dependencies. No schema fields removed or renamed; `DashboardGrid` union extended additively.
+
 ## 0.7.0
 
 ### Added

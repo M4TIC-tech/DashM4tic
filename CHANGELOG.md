@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.6.0
+
+### Changed
+- Visual refresh using the M4TIC design-token layer (`--dk-*`): light and dark backgrounds, surfaces, borders, muted text, accent and focus ring. Existing `--brand-*` overrides still take precedence for the roles they define.
+- 8-color categorical chart palette (electric violet, cyan, pink, orange, lime, yellow, light violet, deep violet) shared by donut and chart series, identical in light and dark.
+- Semantic tokens for success / warning / danger / neutral used by trends and future badges.
+- Typography stacks: Xolonium for headings/labels/buttons, Exo 2 for body. Font-family references only — no @font-face or network requests; embedding pages supply the fonts or fall back to system sans.
+- Polished cards, tables, controls, chart axes/labels, donut, leaderboard, metric cards, progress bars. Focus-visible rings and dark-mode contrast addressed.
+- Chart controls and table filter inputs now emit `name` + `id` + `autocomplete="off"`, removing Chrome's "form field has neither an id nor a name" console warning.
+
+### Added
+- `packages/renderer-html/src/icons.ts`: 16 built-in icons (`home`, `chart`, `table`, `wallet`, `settings`, `bell`, `search`, `calendar`, `user`, `sun`, `moon`, `arrow-up`, `arrow-down`, `dots`, `external`, `check`), single-path, `viewBox="0 0 24 24"`, `currentColor`, traced from M4TIC source PNGs. Not yet rendered in components — Phase 4 (dashboard shell/header/sidebar/activity feed) will consume them.
+- `.dk-icon` CSS class (1em sizing, currentColor, vertical-align middle) ready for icon rendering.
+
+### Internal
+- 122 tests passing (108 previous + 12 Phase 0 + 2 icon additions). Build, typecheck, and `pnpm demo` clean.
+- 4 byte-identical snapshots reset to the 0.6.0 baseline (3 in `chart-card.controls.test.ts`, 1 in `chart-card.interactive.test.ts`). No behavioral assertions removed.
+- No new runtime dependencies. No schema changes; `packages/core/src` untouched.
+- Repository metadata now points to `github.com/M4TIC-tech/DashM4tic` (applied on this publish).
+
 ## 0.5.0
 
 ### Added

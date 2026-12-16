@@ -46,7 +46,7 @@ export function prepareControlDatasets(specs: unknown[], fixtures: Record<string
   return { json, datasets: JSON.parse(json).datasets as ControlDatasets };
 }
 
-export function renderControlsChart(props: SeriesChartProps, datasets: ControlDatasets): string {
+export function renderControlsChart(props: SeriesChartProps, datasets: ControlDatasets, instance = 0): string {
   const refs = [...new Set(Array.isArray(props.dataRef) ? props.dataRef : [props.dataRef])];
   const config: ChartControlConfig = {
     dataRef: refs[0], type: props.type, x: props.x, y: props.y, seriesBy: props.seriesBy,
@@ -58,7 +58,8 @@ export function renderControlsChart(props: SeriesChartProps, datasets: ControlDa
     .map((match) => match[1].replace(/&(amp|quot|lt|gt);/gu, (_, entity: string) =>
       ({ amp: "&", quot: '"', lt: "<", gt: ">" } as Record<string, string>)[entity]));
   function select(key: string, label: string, values: string[], selected: string, none = false): string {
-    return `<label>${escapeHtml(label)}<select data-dk-control="${escapeHtml(key)}">${none ? `<option value=""${selected === "" ? " selected" : ""}>None</option>` : ""}${values.map((value) =>
+    const id = escapeHtml(`dk-controls-${instance}-${key}`);
+    return `<label>${escapeHtml(label)}<select data-dk-control="${escapeHtml(key)}" id="${id}" name="${id}" autocomplete="off">${none ? `<option value=""${selected === "" ? " selected" : ""}>None</option>` : ""}${values.map((value) =>
       `<option value="${escapeHtml(value)}"${value === selected ? " selected" : ""}>${escapeHtml(value)}</option>`,
     ).join("")}</select></label>`;
   }

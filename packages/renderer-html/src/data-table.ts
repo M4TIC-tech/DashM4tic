@@ -32,6 +32,7 @@ const paginationScript = String.raw`<script>
 export function renderDataTable(
   props: DataTableSpec["props"],
   rows: Record<string, unknown>[],
+  instance = 0,
 ): string {
   if (rows.length === 0) {
     return (
@@ -73,7 +74,7 @@ export function renderDataTable(
       `</nav>${props.filterable ? "" : paginationScript}`
     : "";
   const filter = props.filterable
-    ? `<input class="dk-table-filter" type="search" placeholder="Filter…" aria-label="Filter table">` : "";
+    ? `<input class="dk-table-filter" type="search" placeholder="Filter…" aria-label="Filter table" id="dk-table-${escapeHtml(instance)}-filter" name="dk-table-${escapeHtml(instance)}-filter" autocomplete="off">` : "";
   return (
     `<div class="dk-card dk-table-wrapper"${props.filterable ? " data-dk-table-interactive" : ""}${paginated || props.filterable ? ` data-page-size="${escapeHtml(pageSize)}"` : ""}>${filter}<div class="dk-table-scroll" style="--dk-table-max-height: ${escapeHtml(maxHeight)};">` +
     `<table class="dk-table"><thead><tr>${headers}</tr></thead><tbody>${body}</tbody></table></div>` +

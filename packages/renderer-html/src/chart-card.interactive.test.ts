@@ -168,12 +168,13 @@ test("malicious series names are escaped in attributes/text and never interpolat
   assert.equal("evilMarker" in chart.context, false);
 });
 
-test("the complete default document including styles/scripts matches recorded 0.3.0 bytes", () => {
+// Phase 0 resets this one document snapshot to 0.6.0 for tokens/CSS/grid-gap styling.
+test("the complete default document including styles/scripts matches the 0.6.0 baseline", () => {
   for (const explicitFalse of [false, true]) {
     const specs = [{ component: "DashboardGrid", props: { children: [
       { span: 8, spec: { component: "ChartCard", props: { title: "Country Revenue", type: "line", dataRef: "sales", x: "date", y: "revenue", seriesBy: "country", format: "currency", ...(explicitFalse ? { interactive: false } : {}) } } },
       { span: 4, spec: { component: "DataTable", props: { dataRef: "sales", pageSize: 2, columns: [{ key: "country", label: "Country", type: "string" }, { key: "revenue", label: "Revenue", type: "currency" }], ...(explicitFalse ? { filterable: false } : {}) } } },
     ] } }];
-    assert.equal(hash(renderShell(specs, { id: "test" }, { sales: rows })), "7b6c7ed46d9df495ba0b48cc18e678354c44d75ec08bd201f4cc90b8e6b28ada");
+    assert.equal(hash(renderShell(specs, { id: "test" }, { sales: rows })), "0589bb1ae99725ffff53a337df1fbdf058e79179831ebf574ea5e55d756b01a8");
   }
 });

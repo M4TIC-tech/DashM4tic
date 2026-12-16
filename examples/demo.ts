@@ -216,6 +216,7 @@ const previews: {
   name: string;
   specs: z.input<typeof DashboardGridSpec>[];
   fixtures?: Record<string, unknown[]>;
+  defaultTheme?: boolean;
 }[] = [
   { name: "preview", specs },
   ...[false, true].map((multiple) => ({
@@ -272,13 +273,35 @@ const previews: {
     fixtures: { ...fixtures, "query.revenue_by_region": fixtures["query.revenue_by_region"].slice(0, 5) },
   },
 ];
+// Phase 0 fixtures deliberately omit brand overrides to show the renderer's new defaults.
+// The existing previews above continue to exercise the Acme brand's precedence.
+const phase0Components = [
+  { name: "metric", children: specs[0].props.children.slice(0, 3) },
+  { name: "chart-bar", children: [specs[0].props.children[3]] },
+  { name: "chart-line", children: [fourRowSpecs[0].props.children.at(-1)!] },
+  { name: "donut", children: [specs[0].props.children[4]] },
+  { name: "leaderboard", children: [specs[0].props.children[6]] },
+  { name: "progress", children: [specs[0].props.children[7]] },
+];
+previews.push(...phase0Components.map(({ name, children }) => ({
+  name: `phase0-${name}`, defaultTheme: true,
+  specs: [{ component: "DashboardGrid" as const, props: { children } }],
+})));
+for (const [source, name] of [
+  ["table-filterable", "table"], ["chart-series-line", "chart-multi-series"],
+  ["chart-controls", "chart-controls"], ["chart-dataset-picker", "dataset-picker"],
+]) {
+  const preview = previews.find((entry) => entry.name === source)!;
+  previews.push({ ...preview, name: `phase0-${name}`, defaultTheme: true });
+}
 const outputDir = join(repoRoot, "examples", "out");
 mkdirSync(outputDir, { recursive: true });
 const outputPaths: string[] = [];
 
 for (const brand of [lightBrand, darkBrand]) {
   for (const preview of previews) {
-    const html = renderShell(preview.specs, brand, preview.fixtures ?? fixtures);
+    const previewBrand = preview.defaultTheme ? { id: `phase0-${brand.mode}`, mode: brand.mode } : brand;
+    const html = renderShell(preview.specs, previewBrand, preview.fixtures ?? fixtures);
     const outputPath = join(outputDir, `${preview.name}-${brand.mode}.html`);
     writeFileSync(outputPath, html, "utf-8");
     outputPaths.push(outputPath);

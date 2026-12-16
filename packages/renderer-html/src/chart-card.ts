@@ -14,11 +14,12 @@ export function renderChartCard(
   props: ChartCardSpec["props"],
   resolved?: Record<string, unknown>[] | ChartSeries[],
   controlDatasets?: ControlDatasets,
+  instance = 0,
 ): string {
   if (isSeriesReference(props)) {
     if (props.controls === true) {
       if (!controlDatasets) throw new Error("Chart controls require resolved datasets; use renderShell.");
-      return renderControlsChart(props, controlDatasets);
+      return renderControlsChart(props, controlDatasets, instance);
     }
     const series = resolved as ChartSeries[] | undefined;
     if (!series?.length || series.some((group) => !Array.isArray(group.points) || group.points.length < 1 || group.points.length > 50)) {
@@ -31,7 +32,7 @@ export function renderChartCard(
         data: series[0].points.map((point) => ({ label: seriesAxisLabel(point.x), value: point.y })),
       });
     }
-    return renderSeriesChart(props, series);
+    return renderSeriesChart(props, series, instance);
   }
   const rows = resolved as Record<string, unknown>[] | undefined;
   let data: { label: string; value: number }[];

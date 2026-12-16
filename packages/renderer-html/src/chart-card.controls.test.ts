@@ -66,9 +66,10 @@ test("series controls accept string/array refs and reject multiple refs without 
 
 test("controls emit accessible selectors, numeric-only Y choices, JSON, SVG, and a shared client script", () => {
   const html = render();
-  for (const name of ["type", "x", "y", "seriesBy", "aggregate"]) assert.match(html, new RegExp(`<label>[^<]+<select data-dk-control="${name}">`, "u"));
+  // Phase 0 adds autofill attributes; preserve the label/selector assertions and check the additions.
+  for (const name of ["type", "x", "y", "seriesBy", "aggregate"]) assert.match(html, new RegExp(`<label>[^<]+<select data-dk-control="${name}" id="dk-controls-0-${name}" name="dk-controls-0-${name}" autocomplete="off">`, "u"));
   assert.doesNotMatch(html, /data-dk-control="dataset"/u);
-  const options = html.match(/data-dk-control="y">([\s\S]*?)<\/select>/u)?.[1] ?? "";
+  const options = html.match(/data-dk-control="y"[^>]*>([\s\S]*?)<\/select>/u)?.[1] ?? "";
   assert.match(options, /value="revenue" selected/u);
   assert.match(options, /value="units"/u);
   assert.match(options, /value="profit"/u);
@@ -80,7 +81,7 @@ test("controls emit accessible selectors, numeric-only Y choices, JSON, SVG, and
 
 test("dataset selector is shown only for multiple distinct references", () => {
   const html = render({ dataRef: ["sales", "other", "sales"] }, { sales: rows, other: rows });
-  const picker = html.match(/data-dk-control="dataset">([\s\S]*?)<\/select>/u)?.[1] ?? "";
+  const picker = html.match(/data-dk-control="dataset"[^>]*>([\s\S]*?)<\/select>/u)?.[1] ?? "";
   assert.equal((picker.match(/<option /gu) ?? []).length, 2);
   assert.doesNotMatch(render({ dataRef: ["sales", "sales"] }), /data-dk-control="dataset"/u);
 });
@@ -168,11 +169,13 @@ test("zone-less timestamps are rendered as UTC independently of browser timezone
   assert.match(draw(payload.config, payload.datasets), /T12:34:56\.000Z/u);
 });
 
-test("controls absent/false preserve recorded 0.4.0 series, Phase 3a, and full-document bytes", () => {
+// Phase 0 resets 3 affected hashes to 0.6.0: both documents and the Phase 3a form markup.
+// Unaffected static component hashes and every behavioral assertion are retained.
+test("controls absent/false preserve the 0.6.0 series, Phase 3a, and full-document baseline", () => {
   const input = rows.slice(0, 4).map(({ date, country, revenue }) => ({ date, country, revenue }));
   for (const [interactive, componentHash, shellHash] of [
-    [false, "cbf208f93d0f0f8baa8e13cb0765d7ee44fafc0a76ce8d2c6d518fba70890ad3", "c15e65f2c3f7c8147023cf154c8789dd239799799f0c6e635333e0d1e7b23fe4"],
-    [true, "435435caca6e431f48a4f6f227f7643b47821ab9b37efdc806376bd49083ca3e", "2c2ec83b1ac1572fcd1c35188d23e64237bf888dacb761354eb7321732ea293e"],
+    [false, "cbf208f93d0f0f8baa8e13cb0765d7ee44fafc0a76ce8d2c6d518fba70890ad3", "15c47f6d9a54190c23ca0396f4973f953acf464b236ddc0aa195bb42fbdf617b"],
+    [true, "dbe178fc1c79ae7c0fd1367d2dbca4cb294f4c13d7c12d9698c216f325926575", "ac092ed598eeb99e10029c5afe463b0edfbeed9ef88aaf3999e5f6c6c8e29d92"],
   ] as const) for (const controls of [undefined, false]) {
     const spec = ChartCardSpec.parse({ component: "ChartCard", props: { ...base, interactive, ...(controls === undefined ? {} : { controls }) } });
     assert.ok(isSeriesReference(spec.props));

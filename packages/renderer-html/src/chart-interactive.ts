@@ -35,6 +35,7 @@ export function interactiveLegend(names: string[]): string {
   ).join("")}</ul>`;
 }
 
-export function chartTypeToggle(type: "line" | "bar"): string {
-  return `<label class="dk-chart-type-control">Chart type<select class="dk-chart-type-toggle"><option value="line"${type === "line" ? " selected" : ""}>Line</option><option value="bar"${type === "bar" ? " selected" : ""}>Bar</option></select></label>`;
+export function chartTypeToggle(type: "line" | "bar", instance = 0): string {
+  const id = escapeHtml(`dk-chart-${instance}-type`);
+  return `<label class="dk-chart-type-control">Chart type<select class="dk-chart-type-toggle" id="${id}" name="${id}" autocomplete="off"><option value="line"${type === "line" ? " selected" : ""}>Line</option><option value="bar"${type === "bar" ? " selected" : ""}>Bar</option></select></label>`;
 }

@@ -72,7 +72,8 @@ function mount(other: Record<string, unknown>[] = [{ date: "2026-01-01", region:
   const legend = new TestElement("div"); legend.dataset.dkControlsLegend = "";
   const selects: Record<string, TestElement> = {};
   const panelHtml = html.match(/data-dk-controls>([\s\S]*?)<\/div>/u)?.[1] ?? "";
-  for (const match of panelHtml.matchAll(/<select data-dk-control="([^"]+)">([\s\S]*?)<\/select>/gu)) {
+  // Phase 0 adds id/name/autocomplete; the same select/options feed the existing behavior harness.
+  for (const match of panelHtml.matchAll(/<select data-dk-control="([^"]+)"[^>]*>([\s\S]*?)<\/select>/gu)) {
     const select = new TestElement("select"); select.dataset.dkControl = match[1];
     for (const option of match[2].matchAll(/<option value="([^"]*)"( selected)?>([\s\S]*?)<\/option>/gu)) {
       const node = new TestElement("option"); node.value = decode(option[1]); node.textContent = decode(option[3]); select.append(node);

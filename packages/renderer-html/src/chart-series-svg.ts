@@ -11,7 +11,7 @@ export function seriesAxisLabel(value: string | number): string {
 }
 
 /** Only paths use a normalized nested viewBox; outer labels and markers retain fixed font/radius sizes. */
-export function renderSeriesChart(props: SeriesChartProps, series: ChartSeries[]): string {
+export function renderSeriesChart(props: SeriesChartProps, series: ChartSeries[], instance = 0): string {
   const order = (x: string | number): number => typeof x === "number" ? x : Date.parse(x);
   const allPoints = series.flatMap((group) => group.points);
   if (allPoints.some((point) => !Number.isFinite(order(point.x)) || !Number.isFinite(point.y))) {
@@ -116,5 +116,5 @@ export function renderSeriesChart(props: SeriesChartProps, series: ChartSeries[]
   ).join("")}</ul>`;
   const minSlot = props.type === "bar" || props.interactive ? Math.max(80, series.length * 24) : 80;
   const name = props.title ?? (props.type === "bar" ? "Bar chart" : "Line chart");
-  return `<div class="dk-card dk-chart"${props.interactive ? " data-dk-chart-interactive" : ""} style="--dk-chart-height: ${coordinate(height)}px;">${title}${props.interactive ? chartTypeToggle(props.type) : ""}<div class="dk-chart-body"><div class="dk-chart-scroll"><svg class="dk-chart-svg" xmlns="http://www.w3.org/2000/svg" width="${coordinate(width)}" height="${coordinate(height)}" style="width: 100%; height: 100%; min-width: max(100%, calc(${escapeHtml(axes.length)} * ${escapeHtml(minSlot)}px), 600px);" role="img" aria-label="${escapeHtml(name)}"><title>${escapeHtml(name)}</title>${grid}${marks}${labels}</svg></div></div>${legend}${props.interactive ? chartInteractionScript : ""}</div>`;
+  return `<div class="dk-card dk-chart"${props.interactive ? " data-dk-chart-interactive" : ""} style="--dk-chart-height: ${coordinate(height)}px;">${title}${props.interactive ? chartTypeToggle(props.type, instance) : ""}<div class="dk-chart-body"><div class="dk-chart-scroll"><svg class="dk-chart-svg" xmlns="http://www.w3.org/2000/svg" width="${coordinate(width)}" height="${coordinate(height)}" style="width: 100%; height: 100%; min-width: max(100%, calc(${escapeHtml(axes.length)} * ${escapeHtml(minSlot)}px), 600px);" role="img" aria-label="${escapeHtml(name)}"><title>${escapeHtml(name)}</title>${grid}${marks}${labels}</svg></div></div>${legend}${props.interactive ? chartInteractionScript : ""}</div>`;
 }

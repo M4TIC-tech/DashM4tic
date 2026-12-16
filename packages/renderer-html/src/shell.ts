@@ -23,6 +23,7 @@ import { managedSortingScript, sortingScript } from "./scripts.js";
 import { controlsStylesheet, interactiveStylesheet, stylesheet } from "./styles.js";
 import { prepareControlDatasets } from "./chart-controls.js";
 import { chartControlsClientScript } from "./chart-controls-client.js";
+import { designTokens } from "./design-tokens.js";
 
 function cssKey(value: string): string {
   return escapeHtml(
@@ -86,11 +87,14 @@ export function renderShell(
       ([key, value]) => `--brand-shadow-${cssKey(key)}:${cssValue(value)};`,
     ),
   ].join("");
-  const styles = `:root{${variables}}${stylesheet}`;
+  const styles = `:root{${variables}}${designTokens(brand.mode)}${stylesheet}`;
   let hasInteractiveChart = false;
   let hasFilterableTable = false;
+  // Document-local indexes are stable across renders and unique across nested/flat components.
+  let componentIndex = 0;
 
   function renderComponent(spec: unknown, fixtures: Record<string, unknown[]>): string {
+    const instance = componentIndex++;
     const component =
       typeof spec === "object" && spec !== null && "props" in spec
         ? "component" in spec
@@ -105,7 +109,7 @@ export function renderShell(
       const rows = resolveDataRef(props.dataRef, fixtures);
       // Pagination is opt-in even though the contract retains its pageSize default.
       const input = spec as { props: { pageSize?: number } };
-      content = renderDataTable({ ...props, pageSize: input.props.pageSize ?? Math.max(1, rows.length) }, rows);
+      content = renderDataTable({ ...props, pageSize: input.props.pageSize ?? Math.max(1, rows.length) }, rows, instance);
     } else if (component === "MetricCard") {
       const { props } = MetricCardSpec.parse(spec);
       content = renderMetricCard(props);
@@ -115,8 +119,8 @@ export function renderShell(
       hasInteractiveChart ||= props.interactive === true || controlled;
       const ref = Array.isArray(props.dataRef) ? props.dataRef[0] : props.dataRef;
       const rows = ref === undefined ? undefined : resolveDataRef(ref, fixtures);
-      content = controlled ? renderChartCard(props, undefined, controlData!.datasets)
-        : renderChartCard(props, isSeriesReference(props) ? resolveChartSeries(rows!, props) : rows);
+      content = controlled ? renderChartCard(props, undefined, controlData!.datasets, instance)
+        : renderChartCard(props, isSeriesReference(props) ? resolveChartSeries(rows!, props) : rows, undefined, instance);
     } else if (component === "DonutChart") {
       const { props } = DonutChartSpec.parse(spec);
       content = renderDonutChart(props);

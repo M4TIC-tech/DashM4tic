@@ -9,3 +9,5 @@ export { renderProgressBar } from "./progress-bar.js";
 export { escapeHtml, formatValue } from "./html.js";
 export { renderShell } from "./shell.js";
 export { resolveDataRef } from "./data-ref.js";
+export { icons } from "./icons.js";
+export type { IconName } from "./icons.js";

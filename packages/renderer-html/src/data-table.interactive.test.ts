@@ -107,7 +107,7 @@ for (const [sortable, count, expected] of [
 
 test("filterable tables emit one guarded controller and accessible search/sort controls", () => {
   const html = renderDataTable(props(), data());
-  assert.match(html, /<input class="dk-table-filter" type="search" placeholder="Filter…" aria-label="Filter table">/u);
+  assert.match(html, /<input class="dk-table-filter" type="search" placeholder="Filter…" aria-label="Filter table" id="dk-table-0-filter" name="dk-table-0-filter" autocomplete="off">/u);
   assert.match(html, /data-sortable="true" data-type="currency" aria-sort="none"/u);
   assert.equal((html.match(/<script>/gu) ?? []).length, 1);
   assert.match(html, /dkTableReady/u);

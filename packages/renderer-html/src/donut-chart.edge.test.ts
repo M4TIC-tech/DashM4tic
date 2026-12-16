@@ -7,6 +7,7 @@ import type { DashboardGridSpec, DonutChartSpec } from "@m4tic/core";
 import { renderDashboardGrid } from "./dashboard-grid.js";
 import { renderDonutChart } from "./donut-chart.js";
 import { stylesheet } from "./styles.js";
+import { designTokens } from "./design-tokens.js";
 
 // Direct renderer tests: no schema parsing, MCP calls, or demo imports.
 const outputDir = fileURLToPath(new URL("../../../examples/out/", import.meta.url));
@@ -17,7 +18,8 @@ const bodyRules = [...stylesheet.matchAll(/(?:^|\n)\s*(?:html,\s*)?body\s*\{([^}
 const outputPaths: string[] = [];
 
 function document(content: string): string {
-  return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Renderer Regression Fixture</title><style>:root{--brand-space-sm:8px;--brand-space-md:16px;--brand-space-lg:24px;}${stylesheet}</style></head><body><main class="dk-grid dk-shell">${content}</main></body></html>`;
+  // Phase 0 fixtures need the same token initialization as the production shell.
+  return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Renderer Regression Fixture</title><style>:root{--brand-space-sm:8px;--brand-space-md:16px;--brand-space-lg:24px;}${designTokens()}${stylesheet}</style></head><body><main class="dk-grid dk-shell">${content}</main></body></html>`;
 }
 
 function writeFixture(name: string, html: string): void {

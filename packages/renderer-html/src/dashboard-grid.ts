@@ -54,5 +54,5 @@ export function renderDashboardGrid(
     return `<div class="${escapeHtml(childClass)}" style="grid-column: span ${escapeHtml(child.span)};${alignment}">${renderSpec(child.spec, fixtures)}</div>`;
   }).join("");
 
-  return `<div class="${escapeHtml(dashboardClass)}"${heightStyle}><div class="dk-grid-container" style="display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--brand-space-${escapeHtml(props.gap)});${rowsStyle}">${children}</div></div>`;
+  return `<div class="${escapeHtml(dashboardClass)}"${heightStyle}><div class="dk-grid-container" style="display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--dk-space-${escapeHtml(props.gap)}, var(--brand-space-${escapeHtml(props.gap)}));${rowsStyle}">${children}</div></div>`;
 }

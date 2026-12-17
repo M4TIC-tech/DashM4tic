@@ -8,6 +8,7 @@ import { ProgressBarSpec } from "./progress-bar.js";
 import { MultiRingDonutSpec } from "./multi-ring-donut.js";
 import { GaugeChartSpec } from "./gauge-chart.js";
 import { RadialProgressSpec } from "./radial-progress.js";
+import { RadarChartSpec } from "./radar-chart.js";
 
 export const DashboardGridSpec = z.object({
   component: z.literal("DashboardGrid"),
@@ -21,6 +22,7 @@ export const DashboardGridSpec = z.object({
         MetricCardSpec, DataTableSpec, ChartCardSpec,
         DonutChartSpec, LeaderboardSpec, ProgressBarSpec,
         MultiRingDonutSpec, GaugeChartSpec, RadialProgressSpec,
+        RadarChartSpec,
       ]),
     })).min(1).max(20),
   }),

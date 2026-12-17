@@ -34,6 +34,7 @@ We benchmarked Claude Sonnet 5.5 (High effort) generating a variety of UI layout
 - **`MultiRingDonut`** — Concentric rings with shared-label colors, shared/per-ring legends, and optional center text.
 - **`GaugeChart`** — Semi/full-circle gauge with optional semantic thresholds and ticks.
 - **`RadialProgress`** — Single-tone progress ring with a center value and label.
+- **`RadarChart`** — SVG radar/spider chart comparing inline series across 3–8 axes.
 - **`Leaderboard`** — Ranked list with trend indicators and truncation.
 - **`ProgressBar`** — Labelled progress track with percentage fill.
 - **`DashboardGrid`** — 12-column responsive layout container. Place components side-by-side by assigning a span (1-12) to each child. Collapses to a single column on mobile.
@@ -233,6 +234,38 @@ Minimal examples:
   { "component": "GaugeChart", "props": { "value": 83, "max": 100, "unit": "%", "label": "Capacity", "segments": [{ "from": 0, "to": 60, "tone": "success" }, { "from": 60, "to": 85, "tone": "warning" }, { "from": 85, "to": 100, "tone": "danger" }] } },
   { "component": "RadialProgress", "props": { "value": 75, "label": "Quarterly target", "tone": "accent" } }
 ]
+```
+
+## Radar chart
+
+`RadarChart` accepts inline series in this release; it has no `dataRef` binding.
+Use 3–8 nonempty axis labels and 1–6 named series. Each series must have exactly
+one finite value per axis, in axis order. Values must be non-negative; optional
+`min` accepts only `0`. Optional positive `max` must be at least the largest value.
+Otherwise the server rounds the observed maximum upward to a 1/2/5 power-of-ten
+scale (all-zero data uses 1). Four polygon grid rings remain visible for zero data.
+
+`format` defaults to `number`; `currency` uses USD and `percent` suffixes raw values
+with `%`. Tick labels show 0, 25%, 50%, 75%, and 100% of the radial maximum.
+`showLegend` and `showAxisValues` default to true. Optional `title` follows the
+DonutChart header convention. `size` accepts 120–640, defaults to 400 in the
+renderer, and limits responsive display width. Long labels are ellipsized with
+full text retained in SVG titles. Series use the existing categorical palette;
+the legend reuses donut legend markup. No client-side JavaScript is added.
+
+```json
+{
+  "component": "RadarChart",
+  "props": {
+    "title": "Performance",
+    "axes": ["Revenue", "Profit", "Growth"],
+    "series": [
+      { "name": "2026", "values": [85, 72, 90] },
+      { "name": "2025", "values": [72, 66, 75] }
+    ],
+    "max": 100
+  }
+}
 ```
 
 ## Chart types

@@ -9,6 +9,7 @@ import { progressBarContract } from "./components/progress-bar.js";
 import { multiRingDonutContract } from "./components/multi-ring-donut.js";
 import { gaugeChartContract } from "./components/gauge-chart.js";
 import { radialProgressContract } from "./components/radial-progress.js";
+import { radarChartContract } from "./components/radar-chart.js";
 
 export type ComponentContract = {
   name: string;
@@ -29,4 +30,5 @@ export const contracts = [
   multiRingDonutContract,
   gaugeChartContract,
   radialProgressContract,
+  radarChartContract,
 ] satisfies ComponentContract[];

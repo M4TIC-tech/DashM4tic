@@ -25,3 +25,5 @@ export { GaugeChartSpec, gaugeChartContract } from "./components/gauge-chart.js"
 export type { GaugeChartContract } from "./components/gauge-chart.js";
 export { RadialProgressSpec, radialProgressContract } from "./components/radial-progress.js";
 export type { RadialProgressContract } from "./components/radial-progress.js";
+export { RadarChartSpec, radarChartContract } from "./components/radar-chart.js";
+export type { RadarChartContract } from "./components/radar-chart.js";

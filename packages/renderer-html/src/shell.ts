@@ -9,6 +9,7 @@ import {
   MultiRingDonutSpec,
   GaugeChartSpec,
   RadialProgressSpec,
+  RadarChartSpec,
   validateSpec,
   type BrandConfig,
 } from "@m4tic/core";
@@ -32,6 +33,8 @@ import { renderMultiRingDonut } from "./multi-ring-donut.js";
 import { renderGaugeChart } from "./gauge-chart.js";
 import { renderRadialProgress } from "./radial-progress.js";
 import { polarStylesheet } from "./styles.js";
+import { renderRadarChart } from "./radar-chart.js";
+import { radarStylesheet } from "./styles.js";
 
 function cssKey(value: string): string {
   return escapeHtml(
@@ -101,6 +104,7 @@ export function renderShell(
   let hasCartesian = false;
   let hasSparkline = false;
   let hasPolar = false;
+  let hasRadar = false;
   // Document-local indexes are stable across renders and unique across nested/flat components.
   let componentIndex = 0;
 
@@ -157,6 +161,10 @@ export function renderShell(
       const { props } = RadialProgressSpec.parse(spec);
       hasPolar = true;
       content = renderRadialProgress(props);
+    } else if (component === "RadarChart") {
+      const { props } = RadarChartSpec.parse(spec);
+      hasRadar = true;
+      content = renderRadarChart(props);
     }
 
     return content;
@@ -189,7 +197,7 @@ export function renderShell(
     .join("");
 
   return (
-    `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Dashboard Kit Preview</title><style>${styles}${hasInteractiveChart || hasFilterableTable ? interactiveStylesheet : ""}${controlData ? controlsStylesheet : ""}${hasCartesian ? cartesianStylesheet : ""}${hasSparkline ? sparklineStylesheet : ""}${hasPolar ? semanticFillTokens + polarStylesheet : ""}</style>${controlData ? `<script type="application/json" id="dk-datasets">${controlData.json}</script>` : ""}</head>` +
+    `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Dashboard Kit Preview</title><style>${styles}${hasInteractiveChart || hasFilterableTable ? interactiveStylesheet : ""}${controlData ? controlsStylesheet : ""}${hasCartesian ? cartesianStylesheet : ""}${hasSparkline ? sparklineStylesheet : ""}${hasPolar ? semanticFillTokens + polarStylesheet : ""}${hasRadar ? radarStylesheet : ""}</style>${controlData ? `<script type="application/json" id="dk-datasets">${controlData.json}</script>` : ""}</head>` +
     `<body><main class="dk-grid dk-shell">${components}</main><script>${hasFilterableTable ? managedSortingScript : sortingScript}</script>${controlData ? `<script>${chartControlsClientScript(controlData.extended)}</script>` : ""}</body></html>`
   );
 }

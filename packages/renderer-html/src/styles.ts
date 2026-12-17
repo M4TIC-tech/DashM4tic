@@ -691,3 +691,18 @@ export const polarStylesheet = `
 .dk-polar-tick { stroke: var(--dk-text-muted); stroke-width: 1; }
 .dk-polar-tick-label { fill: var(--dk-text-muted); font-family: var(--dk-font-body); font-size: 7px; }
 `;
+
+// Radar styles are appended only when a RadarChart is rendered.
+export const radarStylesheet = `
+.dk-radar-card { padding: var(--dk-space-md); gap: var(--dk-space-sm); }
+.dk-radar-content { display: flex; flex-wrap: wrap; align-items: center; gap: var(--dk-space-md); min-width: 0; }
+.dk-radar-plot { flex: 1 1 min(var(--dk-radar-size, 400px), 280px); width: 100%; max-width: var(--dk-radar-size, 400px); min-width: 0; margin: 0 auto; }
+.dk-radar { width: 100%; height: auto; display: block; }
+.dk-radar-grid line, .dk-radar-grid polygon { stroke: var(--dk-border, #DCDCE3); fill: none; stroke-width: 1; }
+.dk-radar-axis-label { fill: var(--dk-text-muted, #686873); font-family: var(--dk-font-body, sans-serif); font-size: 11px; }
+.dk-radar-series { fill: var(--dk-chart-series-color, var(--dk-accent)); fill-opacity: 0.2; stroke: var(--dk-chart-series-color, var(--dk-accent)); stroke-width: 2; }
+.dk-radar-point { fill: var(--dk-chart-series-color, var(--dk-accent)); }
+.dk-radar-tick-label { fill: var(--dk-text-muted); font-family: var(--dk-font-body, sans-serif); font-size: var(--dk-radar-tick-size, 10px); }
+.dk-radar-content > .dk-donut-legend { flex: 1 1 140px; min-width: 0; margin: 0; }
+.dk-radar-card .dk-donut-swatch { background: var(--dk-chart-series-color, var(--dk-accent)); }
+`;

@@ -14,3 +14,4 @@ export type { IconName } from "./icons.js";
 export { renderMultiRingDonut } from "./multi-ring-donut.js";
 export { renderGaugeChart } from "./gauge-chart.js";
 export { renderRadialProgress } from "./radial-progress.js";
+export { renderRadarChart } from "./radar-chart.js";

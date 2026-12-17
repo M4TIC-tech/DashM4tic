@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.9.0
+
+### Added
+- New component `RadarChart` (spider chart): 3–8 axes, 1–6 series, non-negative values per axis, optional `max` (defaults to a rounded observed max; must be ≥ observed max if supplied), `format` ("number" | "currency" | "percent"), `showLegend` (default true), `showAxisValues` (default true), optional `size` (120–640, default 400). Server-rendered SVG with four polygon grid rings, spokes, axis labels around the perimeter, per-series translucent filled polygons in the 8-series categorical palette, tick labels along the top spoke, and legend swatches matching polygon strokes. Accessible `<title>` on the SVG; no color-only meaning.
+- Registered in `DashboardGridSpec` union, `contracts`, and `@m4tic/core` exports (additive). Reuses donut legend markup and palette colors for consistency.
+- 7 new fixtures rendered via `brandId: "default"` in light and dark, plus a dark kitchen-sink composition with GaugeChart, DonutChart, and DataTable.
+
+### Internal
+- 212 tests passing (19 new). Existing tests and all document hashes unchanged (no snapshots reset). No schema removals or renames. No new dependencies.
+
 ## 0.8.0
 
 ### Added
